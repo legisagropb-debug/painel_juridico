@@ -12,10 +12,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./favicon-64.png" />
-  <style>
+  <style id="pj-base-css">
     *, *::before, *::after { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       background: #081E36;
@@ -94,7 +94,7 @@
     }
 
     #pjShell {
-      width: 100%; max-width: 480px; height: 100%; margin: 0 auto;
+      width: 100%; max-width: 480px; height: 100%; height: 100dvh; margin: 0 auto;
       display: flex; flex-direction: column; position: relative;
       background: var(--pj-canvas); color: var(--pj-ink); overflow: hidden;
     }
@@ -141,7 +141,7 @@
 
     #appMain {
       flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 13px 13px 22px; display: flex; flex-direction: column; gap: 11px;
+      padding: 13px 13px 78px; display: flex; flex-direction: column; gap: 11px;
     }
 
     .pj-card {
@@ -169,7 +169,7 @@
 
     .pj-strip {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-      scrollbar-width: none; -ms-overflow-style: none;
+      scrollbar-width: none; -ms-overflow-style: none; flex-shrink: 0;
     }
     .pj-strip::-webkit-scrollbar { display: none; }
 
@@ -188,9 +188,10 @@
       border-color: #38BDF8;
     }
 
-    .pj-input, select.pj-input {
+    /* font-size: 16px evita zoom automático forçado do Safari iOS ao focar no campo! */
+    .pj-input, select.pj-input, textarea.pj-input {
       width: 100%; background: var(--pj-surface); border: 1px solid var(--pj-border-strong);
-      color: var(--pj-ink); border-radius: 11px; padding: 9px 11px; font-size: 13px;
+      color: var(--pj-ink); border-radius: 11px; padding: 9px 12px; font-size: 16px;
       font-family: inherit; outline: none;
     }
     .pj-input:focus { border-color: var(--pj-blue); box-shadow: 0 0 0 3px rgba(0, 92, 168, 0.12); }
@@ -223,6 +224,51 @@
     }
     .pj-btn-ghost:active { border-color: var(--pj-blue); color: var(--pj-blue); }
 
+    /* Estilo Google Tarefas (Google Tasks) */
+    .gt-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 13px; background: var(--pj-surface);
+      border: 1px solid var(--pj-border); border-radius: 14px;
+      box-shadow: var(--pj-shadow); transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .gt-row.completing { opacity: 0; transform: translateX(18px); }
+    .gt-circle {
+      width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0; margin-top: 1px;
+      border: 2px solid var(--pj-ink-muted); background: transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; color: transparent; transition: all 0.15s ease;
+    }
+    .gt-circle:active, .gt-circle.checked {
+      border-color: var(--pj-emerald); background: var(--pj-emerald); color: #FFFFFF;
+    }
+    .gt-fab {
+      position: absolute; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 20; height: 46px; padding: 0 18px; border-radius: 999px; border: 0;
+      background: linear-gradient(135deg, #0A2540 0%, #005CA8 100%);
+      color: #FFFFFF; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 8px 22px rgba(0, 92, 168, 0.36);
+    }
+    .gt-fab:active { transform: scale(0.96); }
+    .gt-date-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid var(--pj-border); background: var(--pj-surface-subtle); color: var(--pj-ink-secondary);
+    }
+    .gt-date-chip.overdue { background: var(--pj-red-soft); border-color: var(--pj-red-border); color: var(--pj-red-text); }
+    .gt-date-chip.today { background: var(--pj-blue-soft); border-color: var(--pj-blue-border); color: var(--pj-blue); }
+
+    /* Box de Síntese Linguística nas Intimações DJEN */
+    .pj-djen-synth {
+      background: var(--pj-surface-subtle);
+      border: 1px solid var(--pj-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--pj-ink-secondary);
+    }
+
     /* Barra Inferior Estilizada — Squircles Duotone */
     .pj-dock {
       background: var(--pj-dock-bg);
@@ -230,7 +276,7 @@
       border-top: 1px solid var(--pj-border);
       padding: 7px 6px max(10px, env(safe-area-inset-bottom));
       display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
-      flex-shrink: 0; user-select: none;
+      flex-shrink: 0; user-select: none; z-index: 25;
     }
     .pj-nav-btn {
       position: relative; border: 0; background: transparent; cursor: pointer;
@@ -260,7 +306,6 @@
       font-size: 10.5px; font-weight: 700; color: #FFF; background: #005CA8; line-height: 1.25;
     }
 
-    /* Bottom Sheet & Overlays */
     .pj-backdrop {
       position: absolute; inset: 0; background: rgba(5, 17, 32, 0.62);
       z-index: 30; display: flex; flex-direction: column; justify-content: flex-end;
@@ -268,7 +313,7 @@
     .pj-sheet {
       background: var(--pj-surface); border-top: 1px solid var(--pj-border);
       border-radius: 22px 22px 0 0; padding: 14px 15px max(18px, env(safe-area-inset-bottom));
-      max-height: 86%; display: flex; flex-direction: column; box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+      max-height: 88%; display: flex; flex-direction: column; box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
       animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .pj-vault {
@@ -276,16 +321,19 @@
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .pj-toast {
-      position: absolute; bottom: 82px; left: 50%; transform: translateX(-50%);
-      z-index: 60; padding: 8px 14px; border-radius: 12px;
+      position: absolute; bottom: calc(78px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 60; padding: 9px 14px; border-radius: 12px;
       background: #0A2540; color: #FFF; border: 1px solid rgba(56, 189, 248, 0.45);
-      font-size: 12px; font-weight: 600; white-space: nowrap; max-width: 92%;
-      overflow: hidden; text-overflow: ellipsis; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 10px;
+      max-width: 92%; box-shadow: 0 8px 24px rgba(0,0,0,0.34);
+    }
+    .pj-toast-action {
+      border: 0; background: rgba(56, 189, 248, 0.2); color: #7DD3FC;
+      font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 7px; cursor: pointer;
     }
     .hidden { display: none !important; }
-    .line-clamp-2 {
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -309,17 +357,17 @@
           <div style="min-width:0">
             <div style="display:flex;align-items:center;gap:6px">
               <span class="pj-brand-title">Painel Jurídico</span>
-              <span class="pj-mono pj-ver-pill">v14.9.47</span>
+              <span id="appVersionPill" class="pj-mono pj-ver-pill">v14.9.49</span>
             </div>
             <p class="pj-brand-sub">Gestão Processual, DJEN &amp; Contratos</p>
           </div>
         </div>
 
         <div class="pj-header-actions">
-          <button onclick="toggleTheme()" class="pj-hdr-btn" title="Alternar tema Claro / Noturno" aria-label="Tema">
+          <button onclick="toggleTheme()" class="pj-hdr-btn" title="Tema Claro / Noturno" aria-label="Tema">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
-          <button onclick="openVaultScreen(false)" class="pj-hdr-btn" title="Acesso & Pareamento" aria-label="Acesso">
+          <button onclick="openVaultScreen(false)" class="pj-hdr-btn" title="Acesso & Sincronização" aria-label="Acesso">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
           <button onclick="syncWithDrive(true)" class="pj-hdr-btn">
@@ -341,6 +389,12 @@
 
     <!-- Conteúdo Principal -->
     <main id="appMain"></main>
+
+    <!-- Botão Flutuante Estilo Google Tarefas (visível apenas na aba Tarefas) -->
+    <button id="gtFabBtn" onclick="openGoogleTaskComposer(null)" class="gt-fab hidden">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      <span>Nova tarefa</span>
+    </button>
 
     <!-- Barra Inferior Estilizada — Squircles Duotone (6 Módulos) -->
     <nav class="pj-dock">
@@ -436,7 +490,7 @@
       </div>
     </div>
 
-    <!-- Tela Enxuta de Acesso & Pareamento (Zero-Data Cloud) -->
+    <!-- Tela Enxuta de Acesso & Sincronização -->
     <div id="vaultOverlay" class="pj-vault">
       <div class="pj-header" style="padding-bottom:12px">
         <div class="pj-row-between" style="padding:6px 15px 0">
@@ -467,7 +521,6 @@
           </div>
 
           <button id="btnUnlockFaceId" onclick="unlockWithBiometrics()" class="pj-btn-primary hidden" style="width:100%;padding:11px">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9h.01"/><path d="M15 9h.01"/><path d="M12 10v3"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/></svg>
             <span>Desbloquear com FaceID</span>
           </button>
 
@@ -476,11 +529,9 @@
           </button>
 
           <button onclick="startQrScanner()" class="pj-btn-primary" id="btnScanQr" style="width:100%;padding:11px">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
             <span>Parear via QR Code</span>
           </button>
 
-          <!-- Área de câmera QR Code quando ativada -->
           <div id="qrVideoWrap" class="hidden pj-stack-xs">
             <video id="qrVideo" playsinline muted style="width:100%;border-radius:12px;background:#000;max-height:220px;object-fit:cover"></video>
             <button onclick="stopQrScanner()" class="pj-btn-ghost" style="width:100%">Cancelar Câmera</button>
@@ -498,37 +549,50 @@
       </div>
 
       <div class="pj-mono" style="padding:10px 15px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--pj-border);text-align:center;font-size:11px;color:var(--pj-ink-muted)">
-        Armazenamento Criptografado Local · AES-256-GCM
+        OTA Seguro AES-256-GCM + SHA-256 · iOS
       </div>
     </div>
 
-    <div id="toastMsg" class="pj-toast hidden">Pronto</div>
+    <div id="toastMsg" class="pj-toast hidden">
+      <span id="toastTxt" class="truncate">Pronto</span>
+      <button id="toastActBtn" class="pj-toast-action hidden" type="button">Desfazer</button>
+    </div>
   </div>
 
   <script>
     /* ============================================================================
-       PAINEL JURÍDICO MOBILE PWA — MOTOR CRIPTOGRÁFICO AES-256-GCM + INDEXEDDB
+       PAINEL JURÍDICO MOBILE PWA — v14.9.49
+       Inclui:
+       1. Busca s/ perda de foco no iOS + 2.101 Precedentes c/ títulos completos
+       2. Gestão de Tarefas idêntica ao Google Tarefas (somente ativas + Desfazer)
+       3. Motor de Reconhecimento de Padrões Linguísticos em Intimações DJEN
+       4. Links oficiais atualizados na Central de Certidões 6 em 1 (RFB SPA)
+       5. Receptor OTA Criptografado (AES-256-GCM + SHA-256) p/ updates automáticos
+          via Google Drive sem precisar editar GitHub ou Apps Script novamente!
        ============================================================================ */
+    window.PJ_BUILTIN_VERSION = '14.9.49';
+    window.PJ_APP_VERSION = '14.9.49';
+
     const DB_NAME = 'pj-mobile-vault-v1';
     const STORE_NAME = 'kv';
     let qrStream = null;
     let qrLoopId = 0;
+    let lastCompletedTaskUndo = null;
 
     const STATE = {
       dark: localStorage.getItem('pj_mob_dark') === '1',
       unlocked: false,
-      creds: null, // { u: bridgeUrl, t: bridgeToken, k: masterKeyHex, passkeyId? }
+      creds: null,
       activeTab: 'hoje',
 
-      // Módulo DJEN (4 modalidades aprovadas)
-      djenMode: '13aj', // '13aj' | 'pessoal' | 'oab' | 'cnj'
+      djenMode: '13aj',
       djenOabNum: '',
       djenOabUf: 'PB',
       djenCnjQuery: '',
-      djenPeriod: 'hoje', // 'hoje' | '3d' | '7d' | '30d'
+      djenPeriod: 'hoje',
       djenOnlyUnread: false,
       djenHideTransitado: true,
-      djenLastScan: 'Aguardando sincronia',
+      djenLastScan: 'Sincronizado',
       djenScanning: false,
 
       procFilter: '13aj',
@@ -540,6 +604,7 @@
 
       activeTool: 'hub',
       consultaSearch: '',
+      precCourt: 'all',
       bacenSerie: 'ipca',
       bacenDtIni: '2025-11',
       bacenDtFim: '2026-11',
@@ -555,7 +620,6 @@
       fipeSelAno: '',
       fipeResultHtml: '',
 
-      // Dados sincronizados (Zero dados pessoais embutidos no código-fonte!)
       deadlines: [],
       djenItems: [],
       djenReadMap: {},
@@ -568,15 +632,9 @@
       precedents: [
         {
           cod: 'STF · Tema 246 (ADC 16)',
+          tribunal: 'STF',
+          titulo: 'Terceirização — Responsabilidade Subsidiária da Administração',
           texto: 'O inadimplemento dos encargos trabalhistas dos empregados do contratado não transfere automaticamente ao Poder Público contratante a responsabilidade pelo seu pagamento, seja em caráter solidário ou subsidiário, nos termos do art. 71, § 1º, da Lei nº 8.666/93 e art. 77 da Lei nº 13.303/2016.'
-        },
-        {
-          cod: 'TST · Súmula 331, V',
-          texto: 'Os entes integrantes da Administração Pública direta e indireta respondem subsidiariamente, nas mesmas condições do item IV, caso evidenciada a sua conduta culposa no cumprimento das obrigações legais de fiscalização do contrato.'
-        },
-        {
-          cod: 'STJ · Tema Repetitivo 982',
-          texto: 'A comprovação da regularidade fiscal e trabalhista constitui requisito indispensável durante toda a execução dos ajustes celebrados com a Administração Pública, legitimando medidas acautelatórias proporcionais previstas no instrumento convocatório.'
         }
       ],
       normativos: [
@@ -598,7 +656,59 @@
       ]
     };
 
-    /* ==================== INDEXEDDB ==================== */
+    /* ==================== SEMVER & SHA-256 PARA OTA SEGURO ==================== */
+    function cmpSemver(a, b) {
+      const pa = String(a || '').replace(/^v/i, '').split('.').map(Number);
+      const pb = String(b || '').replace(/^v/i, '').split('.').map(Number);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const d = (pa[i] || 0) - (pb[i] || 0);
+        if (d !== 0) return d;
+      }
+      return 0;
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function setDisplayedVersion(ver) {
+      window.PJ_APP_VERSION = String(ver).replace(/^v/i, '');
+      const pill = document.getElementById('appVersionPill');
+      if (pill) pill.textContent = 'v' + window.PJ_APP_VERSION;
+    }
+
+    async function applyVerifiedOtaBundle(ota, persist) {
+      if (!ota || !ota.version || typeof ota.code !== 'string' || !ota.sha256) return false;
+      if (cmpSemver(ota.version, window.PJ_BUILTIN_VERSION) <= 0) return false;
+      if (persist && cmpSemver(ota.version, window.PJ_APP_VERSION) <= 0) return false;
+
+      const digest = await sha256Hex(ota.code);
+      if (digest !== String(ota.sha256).toLowerCase()) {
+        console.warn('OTA rejeitado: assinatura SHA-256 divergente.');
+        return false;
+      }
+      try {
+        if (ota.css) {
+          let st = document.getElementById('pj-ota-css');
+          if (!st) { st = document.createElement('style'); st.id = 'pj-ota-css'; document.head.appendChild(st); }
+          st.textContent = ota.css;
+        }
+        const fn = new Function(ota.code);
+        fn();
+        setDisplayedVersion(ota.version);
+        if (persist) {
+          await idbSet('ota_engine', { version: ota.version, sha256: ota.sha256, code: ota.code, css: ota.css || '' });
+          showToast('App atualizado para v' + ota.version + '!');
+        }
+        return true;
+      } catch (err) {
+        console.error('Falha ao aplicar OTA (mantendo versão base segura):', err);
+        return false;
+      }
+    }
+
+    /* ==================== INDEXEDDB & AES-256-GCM ==================== */
     function openIdb() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -629,7 +739,6 @@
       } finally { db.close(); }
     }
 
-    /* ==================== WEB CRYPTO API (AES-256-GCM) ==================== */
     function bytesToB64(bytes) {
       let bin = '';
       const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -670,24 +779,37 @@
       return JSON.parse(new TextDecoder().decode(plain));
     }
 
-    /* ==================== UI HELPERS ==================== */
+    /* ==================== UI & NORMALIZAÇÃO ==================== */
     function esc(s) {
       return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-    function showToast(msg) {
-      const el = document.getElementById('toastMsg');
-      el.textContent = msg;
-      el.classList.remove('hidden');
+    function normSearch(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+    function showToast(msg, actionLabel, actionFn) {
+      const box = document.getElementById('toastMsg');
+      const txt = document.getElementById('toastTxt');
+      const act = document.getElementById('toastActBtn');
+      txt.textContent = msg;
+      if (actionLabel && typeof actionFn === 'function') {
+        act.textContent = actionLabel;
+        act.classList.remove('hidden');
+        act.onclick = () => { box.classList.add('hidden'); actionFn(); };
+      } else {
+        act.classList.add('hidden');
+        act.onclick = null;
+      }
+      box.classList.remove('hidden');
       clearTimeout(window.__pjT);
-      window.__pjT = setTimeout(() => el.classList.add('hidden'), 2200);
+      window.__pjT = setTimeout(() => box.classList.add('hidden'), actionLabel ? 4200 : 2200);
     }
     function copyText(str) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(str).catch(() => {});
       }
-      showToast('Copiado: ' + String(str).slice(0, 38));
+      showToast('Copiado: ' + String(str).slice(0, 34));
     }
     function svgCopy() {
       return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -703,6 +825,248 @@
       applyThemeUI();
     }
 
+    /* ============================================================================
+       MOTOR DE RECONHECIMENTO DE PADRÕES LINGUÍSTICOS EM INTIMAÇÕES DJEN (100% LOCAL)
+       Identifica sem IA: Natureza do Ato + Resultado + Providência + Prazo/Data + Trecho
+       ============================================================================ */
+    function analyzeDjenLinguistics(rawText, rawTipo, rawOrgao) {
+      const full = String(rawText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const upper = full.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+
+      // 1. Extração de Partes do cabeçalho PJe/TRT/TRF/Estadual
+      let partesExtraidas = '';
+      const pAutor = full.match(/(?:IMPETRANTE|RECLAMANTE|AUTOR(?:A)?|EXEQUENTE|RECORRENTE|APELANTE|AGRAVANTE|EMBARGANTE|REQUERENTE)\s*:\s*([^:\n]{3,70}?)(?=\s+(?:ADVOGAD|PROCURADOR|REPRESENTANTE|IMPETRAD|RECLAMAD|REU|RÉU|EXECUTAD|RECORRID|APELAD|AGRAVAD|EMBARGAD|REQUERID|CPF|CNPJ|-|$))/i);
+      const pReu = full.match(/(?:IMPETRADO(?:A)?|RECLAMADO(?:A)?|R[ÉE]U|EXECUTADO(?:A)?|RECORRIDO(?:A)?|APELADO(?:A)?|AGRAVADO(?:A)?|REQUERIDO(?:A)?)\s*:\s*([^:\n]{3,70}?)(?=\s+(?:ADVOGAD|PROCURADOR|TERCEIR|AUTORIDADE|LITISCONSORTE|CUSTOS|DESTINAT|SENTENCA|SENTENÇA|DECISAO|DECISÃO|DESPACHO|INTIMACAO|INTIMAÇÃO|PODER|JUSTICA|JUSTIÇA|CPF|CNPJ|$))/i);
+      if (pAutor && pReu) {
+        partesExtraidas = `${pAutor[1].trim()} × ${pReu[1].trim()}`;
+      } else if (pAutor) {
+        partesExtraidas = pAutor[1].trim();
+      }
+
+      // 2. Extração de Prazo Expresso no Texto (dias úteis/corridos ou horas) e Datas de Sessão/Audiência
+      let prazoDias = null;
+      let prazoBadge = '';
+      let prazoTexto = '';
+      const mHoras = upper.match(/\b(24|48|72)\s*(?:\([^)]+\)\s*)?HORAS\b/);
+      const mDias = upper.match(/(?:PRAZO(?:\s+COMUM|\s+SUCESSIVO|\s+LEGAL|\s+IMPRORROGAVEL|\s+JUDICIAL)?\s+DE|NO\s+PRAZO\s+DE|PRAZO\s*:\s*|CONCEDO\s+(?:O\s+)?PRAZO\s+DE|EM\s+)0?(\d{1,2})\s*(?:\([A-Z\s]+\)\s*)?DIAS(?:\s+(UTEIS|CORRIDOS))?/);
+      if (mDias) {
+        const n = parseInt(mDias[1], 10);
+        if (n >= 1 && n <= 90) {
+          prazoDias = n;
+          const mod = mDias[2] === 'CORRIDOS' ? 'corridos' : 'úteis';
+          prazoBadge = `Prazo: ${n}d`;
+          prazoTexto = `prazo identificado de ${n} dias (${mod})`;
+        }
+      } else if (mHoras) {
+        const h = parseInt(mHoras[1], 10);
+        prazoDias = Math.max(1, Math.ceil(h / 24));
+        prazoBadge = `Prazo: ${h}h`;
+        prazoTexto = `prazo urgente de ${h} horas`;
+      }
+
+      const mDataHora = full.match(/(\d{2}\/\d{2}\/20\d{2})(?:\s*(?:[àa]s|,?\s*pelas|\s*-)?\s*(\d{1,2}[h:]\d{2}))?/i);
+
+      // 3. Reconhecimento Linguístico do Ato, Resultado e Providência Sintética
+      let atoSintetico = '';
+      let resumoHumano = '';
+      let badgeTone = 'pj-badge-blue';
+
+      const mAud = full.match(/audi[êe]ncia(?:\s+(?:una|inicial|de\s+instru[çc][ãa]o|de\s+concilia[çc][ãa]o|telepresencial|virtual))?[^.]{0,110}?(\d{2}\/\d{2}\/20\d{2})(?:\s*(?:[àa]s|,|\s*-)?\s*(\d{1,2}[h:]\d{2}))?/i);
+      if (mAud && /DESIGNO\s+AUDIENCIA|REDESIGNO\s+AUDIENCIA|PAUTA\s+DE\s+AUDIENCIA|AUDIENCIA\s+DESIGNADA|AUDIENCIA\s+UNA|AUDIENCIA\s+INICIAL|AUDIENCIA\s+DE\s+INSTRUCAO|COMPARECER\s+A\s+AUDIENCIA/.test(upper)) {
+        const dtStr = mAud[1] + (mAud[2] ? ` às ${mAud[2]}` : '');
+        atoSintetico = `Audiência Designada (${mAud[1].slice(0, 5)})`;
+        resumoHumano = `Designação/intimação de audiência agendada para ${dtStr}. Providência: anotar pauta, verificar preposto/testemunhas e link da sala.`;
+        badgeTone = 'pj-badge-red';
+      } else if (/INCLUSAO\s+EM\s+PAUTA|PAUTA\s+DE\s+JULGAMENTO|SESSAO\s+DE\s+JULGAMENTO|JULGAMENTO\s+VIRTUAL|SUSTENTACAO\s+ORAL/.test(upper)) {
+        const dtSessao = mDataHora ? ` (${mDataHora[1]}${mDataHora[2] ? ' às ' + mDataHora[2] : ''})` : '';
+        atoSintetico = 'Inclusão em Pauta de Julgamento';
+        resumoHumano = `Processo incluído em sessão colegiada de julgamento${dtSessao}. Providência: avaliar memoriais ou pedido de sustentação oral.`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/MANDADO\s+DE\s+SEGURANCA/.test(upper) && /PRESTAR\s+(?:AS\s+)?INFORMACOES|NOTIFIQUE-SE\s+A\s+AUTORIDADE/.test(upper)) {
+        atoSintetico = 'Mandado de Segurança · Prestar Informações';
+        if (!prazoDias) { prazoDias = 10; prazoBadge = 'Prazo: 10d'; prazoTexto = 'prazo legal de 10 dias'; }
+        resumoHumano = `Notificação da autoridade coatora em Mandado de Segurança para prestar informações (${prazoTexto}) e ciência ao órgão jurídico.`;
+        badgeTone = 'pj-badge-red';
+      } else if (/(?:DEFIRO|CONCEDO)\s+(?:EM\s+PARTE\s+|PARCIALMENTE\s+)?(?:O\s+PEDIDO\s+DE\s+)?(?:TUTELA|LIMINAR|MEDIDA\s+LIMINAR|EFEITO\s+SUSPENSIVO)/.test(upper)) {
+        atoSintetico = 'Decisão · Liminar / Tutela Deferida';
+        resumoHumano = `Decisão concedendo tutela de urgência ou medida liminar${prazoTexto ? ' (' + prazoTexto + ')' : ''}. Providência: verificar cumprimento imediato e cabimento de Agravo.`;
+        badgeTone = 'pj-badge-red';
+      } else if (/INDEFIRO\s+(?:O\s+PEDIDO\s+DE\s+)?(?:A\s+)?(?:TUTELA|LIMINAR|MEDIDA\s+LIMINAR|EFEITO\s+SUSPENSIVO)/.test(upper)) {
+        atoSintetico = 'Decisão · Liminar / Tutela Indeferida';
+        resumoHumano = `Decisão indeferindo o pedido liminar ou tutela de urgência${prazoTexto ? ' (' + prazoTexto + ')' : ''}. Providência: ciência e acompanhamento do próximo ato (contestação/recurso).`;
+        badgeTone = 'pj-badge-emerald';
+      } else if (/APRESENTAR\s+CONTESTACAO|OFERECER\s+CONTESTACAO|CONTESTAR\s+O\s+FEITO|CITACAO\s+E\s+INTIMACAO|CITE-SE\s+E\s+INTIME-SE/.test(upper)) {
+        atoSintetico = 'Citação / Apresentar Contestação';
+        if (!prazoDias) { prazoDias = 15; prazoBadge = 'Prazo: 15d'; prazoTexto = 'prazo legal de 15 dias úteis'; }
+        resumoHumano = `Citação/intimação da parte ré para apresentar contestação/defesa (${prazoTexto}) e juntar subsídios administrativos.`;
+        badgeTone = 'pj-badge-red';
+      } else if (/APRESENTAR\s+CONTRARRAZOES|OFERECER\s+CONTRARRAZOES|CONTRARRAZOES\s+AO\s+RECURSO|CONTRAMINUTA|CONTRARRAZOAR|INTIME-SE\s+(?:A\s+PARTE\s+)?RECORRID[OA]|INTIME-SE\s+(?:A\s+PARTE\s+)?APELAD[OA]|INTIME-SE\s+(?:A\s+PARTE\s+)?AGRAVAD[OA]/.test(upper)) {
+        const recNome = /RECURSO\s+ORDINARIO/.test(upper) ? ' ao Recurso Ordinário' : (/APELACAO/.test(upper) ? ' à Apelação' : (/AGRAVO/.test(upper) ? ' ao Agravo' : (/RECURSO\s+ESPECIAL/.test(upper) ? ' ao REsp' : (/RECURSO\s+DE\s+REVISTA/.test(upper) ? ' ao Recurso de Revista' : ''))));
+        atoSintetico = `Contrarrazões${recNome}`;
+        if (!prazoDias) { prazoDias = /TRABALHO|TRT|ATORD|RO\b/.test(upper) ? 8 : 15; prazoBadge = `Prazo: ${prazoDias}d`; prazoTexto = `prazo sugerido de ${prazoDias} dias úteis`; }
+        resumoHumano = `Intimação para apresentar contrarrazões/contraminuta${recNome} interposto pela parte adversa (${prazoTexto}).`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/EMBARGOS\s+DE\s+DECLARACAO/.test(upper) && /(?:ACOLHO|REJEITO|NEGO\s+PROVIMENTO|DOU\s+PROVIMENTO|CONHECO\s+DOS\s+EMBARGOS|MANIFESTAR-SE\s+SOBRE\s+OS\s+EMBARGOS)/.test(upper)) {
+        const vistaEmb = /MANIFESTAR-SE\s+SOBRE\s+OS\s+EMBARGOS|CONTRARRAZOES\s+AOS\s+EMBARGOS/.test(upper);
+        atoSintetico = vistaEmb ? 'Vista de Embargos de Declaração' : 'Decisão em Embargos de Declaração';
+        resumoHumano = vistaEmb
+          ? `Intimação para manifestação sobre Embargos de Declaração opostos (${prazoTexto || 'prazo legal de 5 dias úteis'}).`
+          : `Publicação de decisão/julgamento dos Embargos de Declaração, reabrindo prazo recursal principal.`;
+        badgeTone = 'pj-badge-amber';
+        if (vistaEmb && !prazoDias) { prazoDias = 5; prazoBadge = 'Prazo: 5d'; }
+      } else if (/(?:DENEGO|NEGO)\s+SEGUIMENTO\s+AO\s+RECURSO|(?:INADMITO|ADMITO)\s+O\s+RECURSO|JUIZO\s+DE\s+ADMISSIBILIDADE/.test(upper)) {
+        const inadm = /DENEGO|NEGO\s+SEGUIMENTO|INADMITO/.test(upper);
+        atoSintetico = inadm ? 'Recurso Inadmitido na Origem' : 'Juízo de Admissibilidade Recursal';
+        resumoHumano = inadm
+          ? `Decisão denegando seguimento a recurso. Providência: avaliar interposição de Agravo (${prazoTexto || '8d na JT / 15d no CPC'}).`
+          : `Decisão de admissibilidade recursal publicada para ciência e contrarrazões.`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/ACORDAM\s+OS|INTIMACAO\s+DE\s+ACORDAO|CIENCIA\s+DO\s+ACORDAO|POR\s+UNANIMIDADE|POR\s+MAIORIA/.test(upper)) {
+        const negou = /NEGAR\s+PROVIMENTO|DESPROVER|IMPROCEDENTE/.test(upper);
+        const deu = /DAR\s+(?:PARCIAL\s+)?PROVIMENTO/.test(upper);
+        atoSintetico = negou ? 'Acórdão Publicado · Desprovimento' : (deu ? 'Acórdão Publicado · Provimento' : 'Intimação de Acórdão');
+        resumoHumano = `Publicação de acórdão colegiado (${negou ? 'negando provimento ao recurso' : deu ? 'dando provimento total/parcial' : 'ciência do julgamento'}). Providência: analisar cabimento de EDcl ou recurso superior.`;
+        badgeTone = deu ? 'pj-badge-amber' : 'pj-badge-blue';
+      } else if (/JULGO\s+PARCIALMENTE\s+PROCEDENTE|PROCEDENTE\s+EM\s+PARTE/.test(upper)) {
+        atoSintetico = 'Sentença · Parcialmente Procedente';
+        resumoHumano = `Sentença julgando parcialmente procedentes os pedidos (${prazoTexto || 'verificar capítulos de sucumbência p/ recurso'}).`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/JULGO\s+PROCEDENTE|CONCEDO\s+A\s+SEGURANCA/.test(upper)) {
+        atoSintetico = 'Sentença · Procedente';
+        resumoHumano = `Sentença julgando procedentes os pedidos / concedendo a segurança (${prazoTexto || 'analisar interposição de recurso no prazo legal'}).`;
+        badgeTone = 'pj-badge-red';
+      } else if (/JULGO\s+IMPROCEDENTE|DENEGO\s+A\s+SEGURANCA/.test(upper)) {
+        atoSintetico = 'Sentença · Improcedente';
+        resumoHumano = `Sentença julgando improcedentes os pedidos / denegando a segurança. Providência: registrar resultado favorável e acompanhar recurso adverso.`;
+        badgeTone = 'pj-badge-emerald';
+      } else if (/HOMOLOGO\s+O\s+ACORDO|EXTINTO\s+O\s+PROCESSO|ART\.?\s*485|ART\.?\s*487/.test(upper)) {
+        atoSintetico = 'Sentença · Extinção / Homologação';
+        resumoHumano = `Sentença extinguindo o feito ou homologando transação/desistência. Providência: conferir obrigações/custas e aguardar arquivamento.`;
+        badgeTone = 'pj-badge-neutral';
+      } else if (/CIENCIA\s+DA\s+SENTENCA|INTIMACAO\s+DE\s+SENTENCA|TOMAR\s+CIENCIA\s+DA\s+SENTENCA/.test(upper)) {
+        atoSintetico = 'Intimação de Sentença';
+        if (!prazoDias) { prazoDias = /TRABALHO|TRT|ATORD/.test(upper) ? 8 : 15; prazoBadge = `Prazo: ${prazoDias}d`; }
+        resumoHumano = `Intimação para ciência de sentença proferida nos autos (prazo recursal padrão: ${prazoDias} dias úteis). Abra os autos ou leia a íntegra para ver o dispositivo.`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/RAZOES\s+FINAIS|ALEGACOES\s+FINAIS|MEMORIAIS/.test(upper)) {
+        atoSintetico = 'Intimação para Razões Finais';
+        resumoHumano = `Encerramento da instrução com abertura de vista para razões finais / memoriais (${prazoTexto || 'verificar prazo fixado'}).`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/REPLICA|IMPUGNACAO\s+A\s+CONTESTACAO/.test(upper)) {
+        atoSintetico = 'Vista / Réplica à Contestação';
+        resumoHumano = `Abertura de vista sobre contestação e documentos juntados (${prazoTexto || 'verificar necessidade de manifestação'}).`;
+      } else if (/ESPECIFICAR(?:EM)?\s+(?:AS\s+)?PROVAS|ESPECIFICACAO\s+DE\s+PROVAS|PROVAS\s+QUE\s+PRETENDE/.test(upper)) {
+        atoSintetico = 'Intimação p/ Especificação de Provas';
+        resumoHumano = `Despacho saneador/instrutório determinando que as partes especifiquem justificadamente as provas que pretendem produzir (${prazoTexto || 'prazo judicial'}).`;
+      } else if (/LAUDO\s+PERICIAL|ESCLARECIMENTOS\s+DO\s+PERITO|QUESITOS|PERICIA\s+TECNICA|NOMEIO\s+PERITO/.test(upper)) {
+        const quesitos = /APRESENTAR\s+QUESITOS|INDICAR\s+ASSISTENTE|NOMEIO\s+PERITO/.test(upper);
+        atoSintetico = quesitos ? 'Perícia · Quesitos e Assistente Técnico' : 'Manifestação sobre Laudo Pericial';
+        resumoHumano = quesitos
+          ? `Designação de perícia judicial para indicação de assistente técnico e formulação de quesitos (${prazoTexto || 'prazo legal'}).`
+          : `Intimação para ciência e manifestação/impugnação acerca do laudo ou esclarecimentos periciais (${prazoTexto || 'prazo fixado'}).`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/CALCULOS\s+DE\s+LIQUIDACAO|IMPUGNAR\s+OS\s+CALCULOS|CONTADORIA|PLANILHA\s+DE\s+CALCULOS|ART\.?\s*879|LIQUIDACAO\s+DE\s+SENTENCA/.test(upper)) {
+        atoSintetico = 'Manifestação sobre Cálculos / Liquidação';
+        if (!prazoDias && /TRABALHO|TRT|879/.test(upper)) { prazoDias = 8; prazoBadge = 'Prazo: 8d'; prazoTexto = 'prazo preclusivo de 8 dias úteis (art. 879, § 2º, CLT)'; }
+        resumoHumano = `Intimação na fase de liquidação para conferir ou impugnar planilha/cálculos (${prazoTexto || 'conferir memória de cálculo'}).`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/CUMPRIMENTO\s+DE\s+SENTENCA|IMPUGNACAO\s+AO\s+CUMPRIMENTO|ART\.?\s*523|ART\.?\s*535|CITACAO\s+NA\s+EXECUCAO|EMBARGOS\s+A\s+EXECUCAO/.test(upper)) {
+        atoSintetico = 'Cumprimento de Sentença / Execução';
+        resumoHumano = `Intimação em fase executiva / cumprimento de sentença para pagamento, garantia ou impugnação/embargos (${prazoTexto || 'conferir valor exequendo'}).`;
+        badgeTone = 'pj-badge-red';
+      } else if (/RPV|PRECATORIO|REQUISICAO\s+DE\s+PEQUENO\s+VALOR/.test(upper)) {
+        atoSintetico = 'Ciência / Manifestação sobre RPV ou Precatório';
+        resumoHumano = `Expediente relativo a Requisição de Pequeno Valor (RPV) ou Precatório para conferência de dados/valores antes da expedição ou pagamento.`;
+      } else if (/ALVARA|SISBAJUD|BLOQUEIO\s+DE\s+VALORES|LEVANTAMENTO\s+DE\s+VALORES|DEPOSITO\s+JUDICIAL|GARANTIA\s+DO\s+JUIZO/.test(upper)) {
+        atoSintetico = 'Alvará / Depósito / Bloqueio Judicial';
+        resumoHumano = `Intimação referente a movimentação financeira nos autos (alvará, depósito recursal/judicial ou ordem SISBAJUD).`;
+        badgeTone = 'pj-badge-amber';
+      } else if (/TRANSITO\s+EM\s+JULGADO|TRANSITOU\s+EM\s+JULGADO|BAIXA\s+DEFINITIVA|ARQUIVEM-SE\s+OS\s+AUTOS/.test(upper)) {
+        atoSintetico = 'Trânsito em Julgado / Arquivamento';
+        resumoHumano = `Comunicação de certidão de trânsito em julgado ou remessa dos autos ao arquivo. Providência: atualizar status do processo no painel.`;
+        badgeTone = 'pj-badge-neutral';
+      } else if (/MANDADO\s+DE\s+SEGURANCA/.test(upper)) {
+        atoSintetico = 'Mandado de Segurança · Despacho / Ciência';
+        resumoHumano = `Movimentação em Mandado de Segurança${prazoTexto ? ' com ' + prazoTexto : ''}. Providência: verificar teor do despacho ou manifestação do MPF/impetrante.`;
+      } else if (/JUNTADA\s+DE\s+DOCUMENTO|MANIFESTAR-SE\s+SOBRE\s+(?:OS\s+)?DOCUMENTO|VISTA\s+A(?:S)?\s+PARTE/.test(upper)) {
+        atoSintetico = 'Vista sobre Documentos / Manifestação';
+        resumoHumano = `Abertura de vista para ciência e manifestação sobre petição ou documentos juntados aos autos${prazoTexto ? ' (' + prazoTexto + ')' : ''}.`;
+      } else if (/ATO\s+ORDINATORIO|DE\s+ORDEM/.test(upper)) {
+        atoSintetico = 'Ato Ordinatório / Vista de Secretaria';
+        resumoHumano = `Ato ordinatório praticado pela secretaria da vara para ciência ou impulso processual${prazoTexto ? ' (' + prazoTexto + ')' : ''}.`;
+      } else {
+        const cleanTipo = String(rawTipo || '').trim();
+        atoSintetico = (cleanTipo && !/^intima[çc][ãa]o$/i.test(cleanTipo)) ? cleanTipo : 'Despacho / Intimação p/ Ciência';
+        resumoHumano = `Intimação judicial publicada para ciência ou cumprimento de determinação nos autos${prazoTexto ? ' (' + prazoTexto + ')' : ''}.`;
+      }
+
+      // 4. Extração do Comando Operativo Limpo (remove todo cabeçalho repetitivo do PJe/TRF/TRT/TJPB)
+      let bodyClean = full
+        .replace(/^(?:PODER\s+JUDICI[ÁA]RIO|TRIBUNAL\s+REGIONAL|JUSTI[ÇC]A\s+FEDERAL|JUSTI[ÇC]A\s+DO\s+TRABALHO|TRIBUNAL\s+DE\s+JUSTI[ÇC]A)[\s\S]{0,1400}?(?=(?:DECIS[ÃA]O|SENTEN[ÇC]A|DESPACHO|ATO\s+ORDINAT[ÓO]RIO|CERTID[ÃA]O|EMENTA|AC[ÓO]RD[ÃA]O|VISTOS|RELAT[ÓO]RIO|INTIMA[ÇC][ÃA]O(?:\s+DE|\s*:|\s+Fica|\s+Pelo|\s+Tomar)|Fica(?:m)?\s+(?:V\.\s*Sa\.|a\(s\)\s+parte|as\s+partes|intimad)|Tomar\s+ci[êe]ncia|Pelo\s+presente|De\s+ordem))/i, '')
+        .replace(/^(?:INTIMA[ÇC][ÃA]O\s*:?\s*)/i, '')
+        .replace(/^(?:Destinat[áa]rio\(s\)?\s*:[^.\n]{3,160}\.?\s*)/i, '')
+        .trim();
+
+      // Caso o cabeçalho não tenha marcador clássico, remove blocos de qualificação de partes/advogados no início
+      if (/^(?:PODER\s+JUDICI|TRIBUNAL\s+REGIONAL|JUSTI[ÇC]A\s+DO\s+TRABALHO|\d+[ªº]\s+VARA)/i.test(bodyClean)) {
+        bodyClean = bodyClean
+          .replace(/^[\s\S]{0,900}?(?:ADVOGADO\s*:\s*[^\n]+?(?:OAB[^\s]+\s*\d+|[A-Z]{2}\d+)[^\n]{0,40})/ig, '')
+          .trim();
+      }
+
+      const mCmd = bodyClean.match(/(?:ante\s+o\s+exposto|isto\s+posto|pelo\s+exposto|diante\s+do\s+exposto|assim\s+sendo|fica\s+v\.\s*sa\.\s*intimad[oa]|ficam\s+as\s+partes\s+intimadas|fica\s+a\s+parte\s+intimada|tomar\s+ci[êe]ncia|intime-se|intimem-se|notifique-se|cite-se|defiro|indefiro|julgo|acordam|determino|designo|d[êe]-se\s+vista|concedo\s+o\s+prazo)[\s\S]{12,240}/i);
+      let trechoChave = (mCmd ? mCmd[0] : bodyClean).replace(/\s+/g, ' ').trim();
+      if (trechoChave.length > 180) {
+        trechoChave = trechoChave.slice(0, 177).replace(/\s+\S*$/, '') + '…';
+      }
+
+      const sintese = trechoChave && trechoChave.length >= 15 && !/^(?:PODER\s+JUDICI|TRIBUNAL\s+REGIONAL)/i.test(trechoChave)
+        ? `${resumoHumano} — «${trechoChave}»`
+        : resumoHumano;
+
+      return {
+        atoSintetico,
+        resumoHumano,
+        trechoChave,
+        badgeTone,
+        prazoDias: prazoDias || 15,
+        prazoBadge,
+        partesExtraidas,
+        sintese
+      };
+    }
+
+    function enrichAndDedupeDjenList(list) {
+      const seenFingerprints = new Set();
+      const out = [];
+      const sorted = [...(list || [])].sort((a, b) => String(b.dataDisp || '').localeCompare(String(a.dataDisp || '')));
+
+      for (const it of sorted) {
+        if (!it) continue;
+        const cnjClean = String(it.processo || '').replace(/\D/g, '');
+        const ling = analyzeDjenLinguistics(it.teor, it.tipoCom, it.orgao);
+        // Deduplicação semântica: evita exibir 2x a mesma intimação quando o PJe gera 1 publicação por advogado/destinatário no mesmo dia
+        const cmdSig = normSearch(ling.trechoChave || String(it.teor || '').slice(-180)).slice(0, 90);
+        const fp = `${it.origemBusca || 'all'}|${cnjClean}|${String(it.dataDisp || '').slice(0,10)}|${normSearch(ling.atoSintetico)}|${cmdSig}`;
+        if (seenFingerprints.has(fp)) continue;
+        seenFingerprints.add(fp);
+
+        out.push({
+          ...it,
+          lida: Boolean(STATE.djenReadMap[it.id] || it.lida),
+          atoSintetico: ling.atoSintetico,
+          resumoHumano: ling.resumoHumano,
+          trechoChave: ling.trechoChave,
+          badgeTone: ling.badgeTone,
+          prazoSugerido: ling.prazoDias || it.prazoSugerido || 15,
+          prazoBadge: ling.prazoBadge,
+          partes: (ling.partesExtraidas && (!it.partes || it.partes === 'Processo Judicial' || it.partes.length < 6)) ? ling.partesExtraidas : (it.partes || ling.partesExtraidas || 'Processo Judicial'),
+          sintese: ling.sintese
+        });
+      }
+      return out;
+    }
+
     /* ==================== PAREAMENTO QR CODE + FACEID ==================== */
     function parsePairingString(raw) {
       const s = String(raw || '').trim();
@@ -710,9 +1074,7 @@
       try {
         let b64 = s;
         const hashIdx = s.indexOf('pjpair=');
-        if (hashIdx !== -1) {
-          b64 = s.slice(hashIdx + 7).split('&')[0];
-        }
+        if (hashIdx !== -1) b64 = s.slice(hashIdx + 7).split('&')[0];
         b64 = b64.replace(/-/g, '+').replace(/_/g, '/');
         while (b64.length % 4) b64 += '=';
         const json = s.startsWith('{') ? JSON.parse(s) : JSON.parse(atob(b64));
@@ -741,10 +1103,7 @@
         try {
           const clip = await navigator.clipboard.readText();
           const parsed = parsePairingString(clip);
-          if (parsed) {
-            await savePairingAndUnlock(parsed);
-            return;
-          }
+          if (parsed) { await savePairingAndUnlock(parsed); return; }
         } catch (_e) {}
       }
       document.getElementById('manualPairBox').classList.remove('hidden');
@@ -754,10 +1113,7 @@
     async function applyManualPairInput() {
       const val = document.getElementById('manualPairInput').value;
       const parsed = parsePairingString(val);
-      if (!parsed) {
-        showToast('Código de vínculo inválido');
-        return;
-      }
+      if (!parsed) { showToast('Código de vínculo inválido'); return; }
       await savePairingAndUnlock(parsed);
     }
 
@@ -774,7 +1130,6 @@
         video.srcObject = qrStream;
         await video.play();
         wrap.classList.remove('hidden');
-
         if ('BarcodeDetector' in window) {
           const detector = new BarcodeDetector({ formats: ['qr_code'] });
           const scanTick = async () => {
@@ -783,10 +1138,7 @@
               const codes = await detector.detect(video);
               if (codes && codes.length > 0) {
                 const parsed = parsePairingString(codes[0].rawValue);
-                if (parsed) {
-                  await savePairingAndUnlock(parsed);
-                  return;
-                }
+                if (parsed) { await savePairingAndUnlock(parsed); return; }
               }
             } catch (_e) {}
             qrLoopId = requestAnimationFrame(scanTick);
@@ -804,16 +1156,13 @@
     function stopQrScanner() {
       if (qrLoopId) cancelAnimationFrame(qrLoopId);
       qrLoopId = 0;
-      if (qrStream) {
-        qrStream.getTracks().forEach(t => t.stop());
-        qrStream = null;
-      }
+      if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
       document.getElementById('qrVideoWrap')?.classList.add('hidden');
     }
 
     async function registerBiometrics() {
       if (!window.PublicKeyCredential || !STATE.creds) {
-        showToast('FaceID requer HTTPS instalado na Tela de Início');
+        showToast('FaceID requer HTTPS na Tela de Início');
         return;
       }
       try {
@@ -833,11 +1182,9 @@
           STATE.creds.passkeyId = bytesToB64(new Uint8Array(cred.rawId));
           await idbSet('creds', STATE.creds);
           updateVaultUI();
-          showToast('FaceID ativado com sucesso!');
+          showToast('FaceID ativado!');
         }
-      } catch (_e) {
-        showToast('Não foi possível registrar FaceID agora');
-      }
+      } catch (_e) { showToast('Não foi possível registrar FaceID agora'); }
     }
 
     async function unlockWithBiometrics() {
@@ -853,10 +1200,7 @@
               timeout: 60000
             }
           });
-        } catch (_e) {
-          showToast('Autenticação FaceID cancelada');
-          return;
-        }
+        } catch (_e) { showToast('FaceID cancelado'); return; }
       }
       STATE.unlocked = true;
       document.getElementById('vaultOverlay').classList.add('hidden');
@@ -902,7 +1246,7 @@
       }
     }
 
-    /* ==================== SINCRONIZAÇÃO BIDIRECIONAL GOOGLE DRIVE ==================== */
+    /* ==================== SINCRONIZAÇÃO GOOGLE DRIVE + OTA ==================== */
     async function bridgePost(payload) {
       const res = await fetch(STATE.creds.u, {
         method: 'POST',
@@ -918,9 +1262,7 @@
       await idbSet('outbox', STATE.outbox);
       await persistLocalCache();
       updateCountersUI();
-      if (STATE.creds && navigator.onLine) {
-        flushOutboxSilent();
-      }
+      if (STATE.creds && navigator.onLine) flushOutboxSilent();
     }
 
     async function flushOutboxSilent() {
@@ -931,21 +1273,22 @@
           const encryptedOp = await encryptPayload(item.opObj, STATE.creds.k);
           const resp = await bridgePost({ action: 'pushOp', opId: item.opId, encryptedOp });
           if (!resp || !resp.ok) remaining.push(item);
-        } catch (_e) {
-          remaining.push(item);
-        }
+        } catch (_e) { remaining.push(item); }
       }
       STATE.outbox = remaining;
       await idbSet('outbox', STATE.outbox);
       updateCountersUI();
     }
 
-    function applyDecryptedSnapshot(data, morningDjen) {
+    async function applyDecryptedSnapshot(data, morningDjen) {
       if (data && typeof data === 'object') {
         if (Array.isArray(data.deadlines)) STATE.deadlines = data.deadlines;
         if (Array.isArray(data.processes)) STATE.processes = data.processes;
         if (Array.isArray(data.contracts)) STATE.contracts = data.contracts;
-        if (Array.isArray(data.tasks)) STATE.tasks = data.tasks;
+        if (Array.isArray(data.tasks)) {
+          // Filtra estritamente apenas tarefas ativas (nunca importa tarefas antigas já concluídas!)
+          STATE.tasks = data.tasks.filter(t => t && !t.done);
+        }
         if (Array.isArray(data.holidays)) STATE.holidays = data.holidays;
         if (Array.isArray(data.precedents) && data.precedents.length) STATE.precedents = data.precedents;
         if (Array.isArray(data.normativos) && data.normativos.length) STATE.normativos = data.normativos;
@@ -959,6 +1302,10 @@
             STATE.djenOabUf = data.oabs[0].uf || 'PB';
           }
         }
+        // Atualização OTA Criptografada via Google Drive (sem precisar mexer no GitHub/Apps Script!)
+        if (data.mobileOta) {
+          await applyVerifiedOtaBundle(data.mobileOta, true);
+        }
       }
 
       if (morningDjen && Array.isArray(morningDjen.items)) {
@@ -967,20 +1314,16 @@
           const dt = new Date(morningDjen.scannedAt);
           if (!isNaN(dt.getTime())) {
             STATE.djenLastScan = dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) +
-              ' às ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              ' · ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
           }
         }
       }
+      STATE.djenItems = enrichAndDedupeDjenList(STATE.djenItems);
     }
 
     function mergeDjenItems(incoming) {
-      const byId = new Map(STATE.djenItems.map(x => [x.id, x]));
-      for (const it of incoming) {
-        if (!it || !it.id) continue;
-        const lida = Boolean(STATE.djenReadMap[it.id] || it.lida);
-        byId.set(it.id, { ...it, lida });
-      }
-      STATE.djenItems = Array.from(byId.values()).sort((a, b) => String(b.dataDisp || '').localeCompare(String(a.dataDisp || '')));
+      const combined = [...(incoming || []), ...STATE.djenItems];
+      STATE.djenItems = enrichAndDedupeDjenList(combined);
     }
 
     async function persistLocalCache() {
@@ -991,7 +1334,7 @@
         djenLastScan: STATE.djenLastScan,
         processes: STATE.processes,
         contracts: STATE.contracts,
-        tasks: STATE.tasks,
+        tasks: STATE.tasks.filter(t => t && !t.done),
         holidays: STATE.holidays,
         oabsSaved: STATE.oabsSaved,
         djenOabNum: STATE.djenOabNum,
@@ -1017,20 +1360,19 @@
 
         if (res.snapshot && res.snapshot.encryptedSnapshot) {
           const decrypted = await decryptPayload(res.snapshot.encryptedSnapshot, STATE.creds.k);
-          applyDecryptedSnapshot(decrypted, res.morningDjen);
+          await applyDecryptedSnapshot(decrypted, res.morningDjen);
         } else if (res.morningDjen) {
-          applyDecryptedSnapshot(null, res.morningDjen);
+          await applyDecryptedSnapshot(null, res.morningDjen);
         }
 
         await persistLocalCache();
-        const now = new Date();
-        const hm = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const hm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         document.getElementById('headerSyncStamp').textContent = 'Sync ' + hm;
         txt.textContent = 'Drive OK';
         updateCountersUI();
         renderMain();
         if (showFeedback) showToast('Sincronizado com o Google Drive');
-      } catch (err) {
+      } catch (_err) {
         txt.textContent = 'Offline';
         if (showFeedback) showToast('Modo Offline: usando base local');
       } finally {
@@ -1039,7 +1381,7 @@
     }
 
     function updateCountersUI() {
-      const openTasks = STATE.tasks.filter(t => !t.done).length;
+      const openTasks = STATE.tasks.filter(t => t && !t.done).length;
       const tBadge = document.getElementById('navTaskCount');
       tBadge.textContent = openTasks;
       tBadge.classList.toggle('hidden', openTasks === 0);
@@ -1058,16 +1400,17 @@
       STATE.activeTab = tab;
       const crumbs = {
         hoje: 'Painel Inicial · Resumo & Prazos',
-        djen: 'Intimações DJEN · 4 Modalidades',
+        djen: 'Intimações DJEN · Síntese & Teor',
         processos: 'Controle de Ações Judiciais & Multas',
         contratos: 'Controle de Contratos · Acervo PB',
-        tarefas: 'Gestão de Tarefas & Despachos',
+        tarefas: 'Minhas Tarefas · Sincronia Ativa',
         consulta: 'Utilitários Operacionais no iPhone'
       };
       document.getElementById('moduleBreadcrumb').textContent = crumbs[tab] || 'Painel Jurídico';
       document.querySelectorAll('.pj-nav-btn').forEach(b => {
         b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
       });
+      document.getElementById('gtFabBtn')?.classList.toggle('hidden', tab !== 'tarefas');
       renderMain();
       if (!keepScroll) document.getElementById('appMain').scrollTop = 0;
     }
@@ -1082,7 +1425,7 @@
       document.getElementById('sheetBackdrop').classList.add('hidden');
     }
 
-    /* ==================== CONSULTA DJEN AO VIVO (API OFICIAL CNJ) ==================== */
+    /* ==================== CONSULTA DJEN AO VIVO ==================== */
     function formatCnj(d) {
       const c = String(d || '').replace(/\D/g, '');
       if (c.length !== 20) return d;
@@ -1113,10 +1456,12 @@
       const numDigits = String(it.numero_processo || it.numeroProcesso || '').replace(/\D/g, '');
       const uid = String(it.id || `${numDigits}_${it.data_disponibilizacao || ''}`);
       const fullId = `dj_${uid}_${mode}`;
-      let partes = it.nomeClasse || 'Processo Judicial';
+      let partes = '';
       if (Array.isArray(it.destinatarios) && it.destinatarios.length) {
-        partes = it.destinatarios.map(d => d.nome).filter(Boolean).slice(0, 2).join(' × ') || partes;
+        partes = it.destinatarios.map(d => d.nome).filter(Boolean).slice(0, 2).join(' × ');
       }
+      const teor = String(it.texto || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || 'Sem teor textual disponível.';
+      const ling = analyzeDjenLinguistics(teor, it.tipoComunicacao || it.nomeClasse, it.nomeOrgao);
       return {
         id: fullId,
         origemBusca: mode,
@@ -1127,11 +1472,15 @@
         dataPub: String(it.data_publicacao || it.data_disponibilizacao || ''),
         processo: formatCnj(numDigits || it.numero_processo || ''),
         tipoCom: String(it.tipoComunicacao || it.nomeClasse || 'Intimação'),
-        prazoSugerido: 15,
+        atoSintetico: ling.atoSintetico,
+        badgeTone: ling.badgeTone,
+        prazoSugerido: ling.prazoDias,
+        prazoBadge: ling.prazoBadge,
+        sintese: ling.sintese,
         lida: Boolean(STATE.djenReadMap[fullId]),
         transitado: false,
-        partes,
-        teor: String(it.texto || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || 'Sem teor textual disponível.'
+        partes: partes || ling.partesExtraidas || String(it.nomeClasse || 'Processo Judicial'),
+        teor
       };
     }
 
@@ -1155,12 +1504,7 @@
         const collected = [];
         if (STATE.djenMode === 'oab') {
           const cleanOab = STATE.djenOabNum.replace(/\D/g, '');
-          if (!cleanOab) {
-            showToast('Informe o número da OAB');
-            STATE.djenScanning = false;
-            renderMain();
-            return;
-          }
+          if (!cleanOab) { showToast('Informe o número da OAB'); STATE.djenScanning = false; renderMain(); return; }
           const raw = await fetchCnjComunica(`numeroOab=${encodeURIComponent(cleanOab)}&ufOab=${encodeURIComponent(STATE.djenOabUf)}&dataDisponibilizacaoInicio=${dIni}&dataDisponibilizacaoFim=${dFim}`);
           for (const it of raw) {
             const pDig = String(it.numero_processo || '').replace(/\D/g, '');
@@ -1169,12 +1513,7 @@
           }
         } else if (STATE.djenMode === 'cnj') {
           const cleanCnj = STATE.djenCnjQuery.replace(/\D/g, '');
-          if (cleanCnj.length < 15) {
-            showToast('Digite os 20 dígitos do processo CNJ');
-            STATE.djenScanning = false;
-            renderMain();
-            return;
-          }
+          if (cleanCnj.length < 15) { showToast('Digite os 20 dígitos do CNJ'); STATE.djenScanning = false; renderMain(); return; }
           const raw = await fetchCnjComunica(`numeroProcesso=${cleanCnj}&dataDisponibilizacaoInicio=${dIni}&dataDisponibilizacaoFim=${dFim}`);
           for (const it of raw) collected.push(mapRawDjenItem(it, 'cnj', 'Por Nº CNJ'));
         } else {
@@ -1189,7 +1528,6 @@
           if (!activeNums.length) {
             showToast('Sincronize primeiro os processos deste acervo');
           } else {
-            // Consulta paralela em lotes de 5 processos para alta velocidade no iPhone
             for (let i = 0; i < activeNums.length; i += 5) {
               const chunk = activeNums.slice(i, i + 5);
               const batch = await Promise.all(
@@ -1197,21 +1535,19 @@
                   fetchCnjComunica(`numeroProcesso=${num}&dataDisponibilizacaoInicio=${dIni}&dataDisponibilizacaoFim=${dFim}`).catch(() => [])
                 )
               );
-              for (const arr of batch) {
-                for (const it of arr) collected.push(mapRawDjenItem(it, STATE.djenMode, tagLabel));
-              }
+              for (const arr of batch) for (const it of arr) collected.push(mapRawDjenItem(it, STATE.djenMode, tagLabel));
             }
           }
         }
 
         mergeDjenItems(collected);
         const hm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        STATE.djenLastScan = `Hoje às ${hm}`;
+        STATE.djenLastScan = `Hoje · ${hm}`;
         await persistLocalCache();
         updateCountersUI();
-        showToast(`${collected.length} comunicação(ões) retornada(s) pelo DJEN`);
+        showToast(`${collected.length} publicação(ões) localizada(s)`);
       } catch (_err) {
-        showToast('Sem conexão direta com o DJEN no momento');
+        showToast('Sem conexão com o DJEN no momento');
       } finally {
         STATE.djenScanning = false;
         renderMain();
@@ -1226,7 +1562,7 @@
       STATE.djenReadMap[id] = it.lida;
       await queueMobileOp({ type: 'markDjenRead', djenId: id, lida: it.lida });
       renderMain();
-      showToast(it.lida ? 'Intimação marcada como conferida' : 'Reaberta como não lida');
+      showToast(it.lida ? 'Intimação conferida' : 'Marcada como não lida');
     }
 
     function addBusinessDays(startIso, days) {
@@ -1245,19 +1581,23 @@
     async function launchDeadlineFromDjen(id) {
       const d = STATE.djenItems.find(x => x.id === id);
       if (!d) return;
+      const customDaysEl = document.getElementById('sheetCustomDays');
+      const days = customDaysEl ? (parseInt(customDaysEl.value, 10) || d.prazoSugerido || 15) : (d.prazoSugerido || 15);
       d.lida = true;
       STATE.djenReadMap[id] = true;
       const pubIso = /^\d{4}-\d{2}-\d{2}/.test(d.dataPub) ? d.dataPub.slice(0,10) : new Date().toISOString().slice(0,10);
-      const dueDt = addBusinessDays(pubIso, d.prazoSugerido || 15);
+      const dueDt = addBusinessDays(pubIso, days);
       const dueIso = dueDt.toISOString().slice(0, 10);
       const [yy, mm, dd] = dueIso.split('-');
 
       const newTask = {
         id: (crypto.randomUUID ? crypto.randomUUID() : 't_' + Date.now()),
+        itemKind: 'tasks',
         cat: 'Judicial',
         pjTaskGroup: 'judicial',
         prazo: dueIso,
-        texto: `[DJEN · ${dd}/${mm}] ${d.tipoCom} — ${d.processo}`,
+        texto: `${d.atoSintetico || d.tipoCom} — ${d.processo}`,
+        detalhes: d.sintese || '',
         done: false
       };
       STATE.tasks.unshift(newTask);
@@ -1267,15 +1607,15 @@
         badgeClass: 'pj-badge-amber',
         processo: d.processo,
         orgao: d.orgao,
-        tipo: d.tipoCom,
+        tipo: d.atoSintetico || d.tipoCom,
         unidade: d.origemTag,
-        resumo: d.teor
+        resumo: d.sintese || d.teor
       });
       await queueMobileOp({ type: 'addTask', task: newTask });
       await queueMobileOp({ type: 'markDjenRead', djenId: id, lida: true });
       closeSheet();
       renderMain();
-      showToast(`Prazo (${dd}/${mm}) criado e sincronizado!`);
+      showToast(`Prazo (${dd}/${mm}) criado em Tarefas!`);
     }
 
     /* ==================== SHEETS DETALHADOS ==================== */
@@ -1284,7 +1624,7 @@
       if (!d) return;
       openSheet(
         `${d.tribunal} · ${d.origemTag}`,
-        d.tipoCom,
+        d.atoSintetico || d.tipoCom,
         `
         <div style="background:var(--pj-surface-subtle);border:1px solid var(--pj-border);border-radius:12px;padding:11px" class="pj-stack-xs">
           <div class="pj-row-between">
@@ -1292,23 +1632,37 @@
             <button onclick="copyText('${esc(d.processo)}')" class="pj-btn-ghost">${svgCopy()}<span>Copiar CNJ</span></button>
           </div>
           <div style="font-weight:600">${esc(d.partes)}</div>
-          <div style="color:var(--pj-ink-muted)">${esc(d.orgao)}</div>
+          <div style="color:var(--pj-ink-muted);font-size:11.5px">${esc(d.orgao)}</div>
           <div class="pj-grid-2" style="padding-top:6px;border-top:1px solid var(--pj-divider)">
             <div><span style="color:var(--pj-ink-muted);display:block;font-size:11px">Disponibilização</span><strong class="pj-mono">${esc(d.dataDisp)}</strong></div>
             <div><span style="color:var(--pj-ink-muted);display:block;font-size:11px">Publicação</span><strong class="pj-mono">${esc(d.dataPub)}</strong></div>
           </div>
         </div>
+
+        <div class="pj-djen-synth">
+          <strong style="color:var(--pj-blue);display:block;margin-bottom:2px">Síntese por Padrão Linguístico:</strong>
+          ${esc(d.sintese || '')}
+        </div>
+
+        <div style="background:var(--pj-surface-subtle);border:1px solid var(--pj-border);border-radius:12px;padding:10px" class="pj-row-between">
+          <span style="font-weight:600;font-size:12px">Prazo útil (CPC) p/ lançar:</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input id="sheetCustomDays" type="number" value="${d.prazoSugerido || 15}" min="1" max="180" class="pj-input pj-mono" style="width:70px;padding:5px 8px;text-align:center" />
+            <button onclick="launchDeadlineFromDjen('${esc(d.id)}')" class="pj-btn-primary">Lançar Prazo</button>
+          </div>
+        </div>
+
         <div>
           <div class="pj-row-between" style="margin-bottom:6px">
-            <strong>Íntegra da Comunicação</strong>
+            <strong>Íntegra do Teor Oficial</strong>
             <button onclick="copyText(document.getElementById('djTeorTxt').textContent)" class="pj-btn-ghost">${svgCopy()}<span>Copiar Teor</span></button>
           </div>
           <div id="djTeorTxt" class="pj-justify" style="background:var(--pj-surface-subtle);border:1px solid var(--pj-border);border-radius:12px;padding:11px;color:var(--pj-ink-secondary)">${esc(d.teor)}</div>
         </div>
-        <div class="pj-grid-2">
-          <button onclick="toggleDjenRead('${esc(d.id)}'); closeSheet();" class="pj-btn-ghost">${d.lida ? 'Marcar Não Lida' : 'Marcar Conferida'}</button>
-          <button onclick="launchDeadlineFromDjen('${esc(d.id)}')" class="pj-btn-primary">Lançar Prazo (${d.prazoSugerido || 15}d úteis)</button>
-        </div>
+
+        <button onclick="toggleDjenRead('${esc(d.id)}'); closeSheet();" class="pj-btn-ghost" style="width:100%;padding:10px">
+          ${d.lida ? 'Marcar como Não Lida' : '✓ Marcar como Conferida'}
+        </button>
         `
       );
     }
@@ -1409,68 +1763,187 @@
       );
     }
 
-    /* ==================== TAREFAS ==================== */
-    async function toggleTask(id) {
-      const t = STATE.tasks.find(x => x.id === id);
-      if (!t) return;
-      t.done = !t.done;
-      await queueMobileOp({ type: 'toggleTask', taskId: t.id, status: t.done ? 'Concluída' : 'Pendente' });
-      renderMain();
-      showToast(t.done ? 'Tarefa concluída' : 'Tarefa reaberta');
+    /* ============================================================================
+       GESTÃO DE TAREFAS — ESTILO E DINÂMICA DO GOOGLE TAREFAS (SOMENTE ATIVAS)
+       ============================================================================ */
+    function formatTaskDateChip(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const tMs = new Date(todayIso + 'T12:00:00').getTime();
+      const dMs = new Date(iso + 'T12:00:00').getTime();
+      const diff = Math.round((dMs - tMs) / 86400000);
+      const [, mm, dd] = iso.split('-');
+      if (diff < 0) return { cls: 'overdue', label: `Atrasada · ${dd}/${mm}` };
+      if (diff === 0) return { cls: 'today', label: 'Hoje' };
+      if (diff === 1) return { cls: 'today', label: 'Amanhã' };
+      return { cls: '', label: `${dd}/${mm}` };
     }
 
-    async function addNewTask() {
-      const inp = document.getElementById('newTaskInput');
-      const catEl = document.getElementById('newTaskCat');
-      if (!inp || !inp.value.trim()) return;
-      const cat = catEl ? catEl.value : 'Geral';
+    async function completeGoogleTask(id, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = STATE.tasks.findIndex(x => x && x.id === id);
+      if (idx === -1) return;
+      const taskCopy = { ...STATE.tasks[idx] };
+      const rowEl = document.getElementById('gt_row_' + id);
+      const btnEl = rowEl?.querySelector('.gt-circle');
+      if (btnEl) { btnEl.classList.add('checked'); btnEl.innerHTML = '✓'; }
+      if (rowEl) rowEl.classList.add('completing');
+
+      setTimeout(async () => {
+        STATE.tasks = STATE.tasks.filter(x => x && x.id !== id);
+        lastCompletedTaskUndo = taskCopy;
+        await queueMobileOp({
+          type: 'toggleTask',
+          taskId: taskCopy.rawId || taskCopy.id,
+          itemKind: taskCopy.itemKind || 'tasks',
+          status: 'Concluída'
+        });
+        renderMain();
+        showToast('1 tarefa concluída', 'Desfazer', undoLastCompletedTask);
+      }, 210);
+    }
+
+    async function undoLastCompletedTask() {
+      if (!lastCompletedTaskUndo) return;
+      const restored = { ...lastCompletedTaskUndo, done: false };
+      lastCompletedTaskUndo = null;
+      STATE.tasks.unshift(restored);
+      await queueMobileOp({
+        type: 'toggleTask',
+        taskId: restored.rawId || restored.id,
+        itemKind: restored.itemKind || 'tasks',
+        status: 'Pendente'
+      });
+      renderMain();
+      showToast('Tarefa restaurada');
+    }
+
+    function setQuickDateInComposer(offsetDays) {
+      const inp = document.getElementById('gtDueInput');
+      if (!inp) return;
+      if (offsetDays === null) { inp.value = ''; return; }
+      const dt = new Date();
+      dt.setDate(dt.getDate() + offsetDays);
+      inp.value = dt.toISOString().slice(0, 10);
+    }
+
+    function openGoogleTaskComposer(taskId) {
+      const existing = taskId ? STATE.tasks.find(x => x && x.id === taskId) : null;
+      const catDefault = existing ? existing.cat : (STATE.taskFilter !== 'todas' ? STATE.taskFilter : 'Judicial');
+      openSheet(
+        existing ? 'EDITAR TAREFA' : 'NOVA TAREFA',
+        existing ? 'Detalhes da Tarefa' : 'Adicionar às Minhas Tarefas',
+        `
+        <div class="pj-stack-sm">
+          <div>
+            <input id="gtTitleInput" type="text" class="pj-input" value="${esc(existing ? existing.texto : '')}" placeholder="Título da tarefa (ex.: Protocolar agravo)" style="font-weight:600" />
+          </div>
+          <div>
+            <textarea id="gtDetailsInput" rows="3" class="pj-input" placeholder="Adicionar detalhes / nº do processo / observação..." style="resize:none">${esc(existing ? (existing.detalhes || '') : '')}</textarea>
+          </div>
+          <div class="pj-grid-2">
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;color:var(--pj-ink-muted);margin-bottom:4px">Lista</label>
+              <select id="gtCatInput" class="pj-input">
+                <option value="Judicial" ${catDefault === 'Judicial' ? 'selected' : ''}>Judicial</option>
+                <option value="Administrativo" ${catDefault === 'Administrativo' ? 'selected' : ''}>Administrativo</option>
+                <option value="Geral" ${catDefault === 'Geral' ? 'selected' : ''}>Geral</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;color:var(--pj-ink-muted);margin-bottom:4px">Data / Prazo</label>
+              <input id="gtDueInput" type="date" value="${esc(existing ? (existing.prazo || '') : '')}" class="pj-input pj-mono" />
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" onclick="setQuickDateInComposer(0)" class="pj-btn-ghost" style="padding:5px 10px">Hoje</button>
+            <button type="button" onclick="setQuickDateInComposer(1)" class="pj-btn-ghost" style="padding:5px 10px">Amanhã</button>
+            <button type="button" onclick="setQuickDateInComposer(5)" class="pj-btn-ghost" style="padding:5px 10px">+5 dias</button>
+            <button type="button" onclick="setQuickDateInComposer(null)" class="pj-btn-ghost" style="padding:5px 10px">Sem data</button>
+          </div>
+          <div style="display:flex;gap:8px;padding-top:4px">
+            ${existing ? `<button type="button" onclick="deleteGoogleTask('${esc(existing.id)}')" class="pj-btn-ghost" style="color:var(--pj-red);border-color:var(--pj-red-border)">Excluir</button>` : ''}
+            ${existing ? `<button type="button" onclick="closeSheet(); completeGoogleTask('${esc(existing.id)}')" class="pj-btn-ghost">✓ Concluir</button>` : ''}
+            <button type="button" onclick="saveGoogleTaskFromComposer('${existing ? esc(existing.id) : ''}')" class="pj-btn-primary" style="flex:1;padding:11px">Salvar</button>
+          </div>
+        </div>
+        `
+      );
+      setTimeout(() => document.getElementById('gtTitleInput')?.focus(), 80);
+    }
+
+    async function saveGoogleTaskFromComposer(existingId) {
+      const title = document.getElementById('gtTitleInput')?.value.trim();
+      const detalhes = document.getElementById('gtDetailsInput')?.value.trim() || '';
+      const cat = document.getElementById('gtCatInput')?.value || 'Judicial';
+      const prazo = document.getElementById('gtDueInput')?.value || '';
+      if (!title) { showToast('Informe o título da tarefa'); return; }
       const groupMap = { Judicial: 'judicial', Administrativo: 'adm', Geral: 'residual' };
-      const newTask = {
-        id: (crypto.randomUUID ? crypto.randomUUID() : 't_' + Date.now()),
-        cat,
-        pjTaskGroup: groupMap[cat] || 'residual',
-        prazo: '',
-        texto: inp.value.trim(),
-        done: false
-      };
-      STATE.tasks.unshift(newTask);
-      await queueMobileOp({ type: 'addTask', task: newTask });
-      renderMain();
-      showToast('Tarefa salva e enviada ao Google Drive');
+
+      if (existingId) {
+        const t = STATE.tasks.find(x => x && x.id === existingId);
+        if (t) {
+          t.texto = title;
+          t.detalhes = detalhes;
+          t.cat = cat;
+          t.pjTaskGroup = groupMap[cat] || 'residual';
+          t.prazo = prazo;
+          await queueMobileOp({ type: 'updateTask', task: { ...t } });
+        }
+        closeSheet();
+        renderMain();
+        showToast('Tarefa atualizada');
+      } else {
+        const newTask = {
+          id: (crypto.randomUUID ? crypto.randomUUID() : 't_' + Date.now()),
+          itemKind: 'tasks',
+          cat,
+          pjTaskGroup: groupMap[cat] || 'residual',
+          prazo,
+          texto: title,
+          detalhes,
+          done: false
+        };
+        STATE.tasks.unshift(newTask);
+        await queueMobileOp({ type: 'addTask', task: newTask });
+        closeSheet();
+        renderMain();
+        showToast('Tarefa adicionada');
+      }
     }
 
-    /* ==================== UTILITÁRIOS REAIS NO IPHONE (BACEN SGS + CERTIDÕES + FIPE) ==================== */
+    async function deleteGoogleTask(id) {
+      const t = STATE.tasks.find(x => x && x.id === id);
+      STATE.tasks = STATE.tasks.filter(x => x && x.id !== id);
+      if (t) {
+        await queueMobileOp({ type: 'deleteTask', taskId: t.rawId || t.id, itemKind: t.itemKind || 'tasks' });
+      }
+      closeSheet();
+      renderMain();
+      showToast('Tarefa excluída');
+    }
+
+    /* ==================== UTILITÁRIOS (BACEN + CERTIDÕES CORRIGIDAS + FIPE) ==================== */
     async function calcBacenReal() {
       const val = parseFloat(document.getElementById('bacenVal')?.value || STATE.bacenVal || '100000');
       const serie = document.getElementById('bacenSerie')?.value || STATE.bacenSerie;
       const dtIniRaw = document.getElementById('bacenDtIni')?.value || STATE.bacenDtIni;
       const dtFimRaw = document.getElementById('bacenDtFim')?.value || STATE.bacenDtFim;
-      STATE.bacenVal = String(val);
-      STATE.bacenSerie = serie;
-      STATE.bacenDtIni = dtIniRaw;
-      STATE.bacenDtFim = dtFimRaw;
+      STATE.bacenVal = String(val); STATE.bacenSerie = serie; STATE.bacenDtIni = dtIniRaw; STATE.bacenDtFim = dtFimRaw;
 
       const codes = { ipca: 433, selic: 11, inpc: 188, igpm: 189, tr: 226 };
       const nomes = {
-        ipca: 'IPCA (IBGE · SGS 433)',
-        selic: 'SELIC Diária (SGS 11)',
-        inpc: 'INPC (IBGE · SGS 188)',
-        igpm: 'IGP-M (FGV · SGS 189)',
-        tr: 'TR Referencial (SGS 226)'
+        ipca: 'IPCA (IBGE · SGS 433)', selic: 'SELIC Diária (SGS 11)',
+        inpc: 'INPC (IBGE · SGS 188)', igpm: 'IGP-M (FGV · SGS 189)', tr: 'TR Referencial (SGS 226)'
       };
       const isDaily = serie === 'selic' || serie === 'tr';
-
       const toBcbDate = (raw, isEnd) => {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-          const [y, m, d] = raw.split('-');
-          return `${d}/${m}/${y}`;
-        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) { const [y, m, d] = raw.split('-'); return `${d}/${m}/${y}`; }
         const [y, m] = raw.split('-');
         if (!isEnd) return `01/${m}/${y}`;
         const lastDay = new Date(Number(y), Number(m), 0).getDate();
         return `${String(lastDay).padStart(2,'0')}/${m}/${y}`;
       };
-
       const bcbIni = toBcbDate(dtIniRaw, false);
       const bcbFim = toBcbDate(dtFimRaw, true);
       const out = document.getElementById('bacenOut');
@@ -1506,7 +1979,7 @@
         `;
         if (out) out.innerHTML = STATE.bacenResultHtml;
       } catch (err) {
-        if (out) out.innerHTML = `<div style="color:var(--pj-red);font-weight:600">Não foi possível consultar a série BCB para estas datas (${esc(err.message)}). Verifique o período informado.</div>`;
+        if (out) out.innerHTML = `<div style="color:var(--pj-red);font-weight:600">Não foi possível consultar a série BCB (${esc(err.message)}).</div>`;
       }
     }
 
@@ -1514,10 +1987,7 @@
       const inp = document.getElementById('cnpjCertInput');
       if (inp) STATE.cnpjQuery = inp.value.trim();
       const clean = STATE.cnpjQuery.replace(/\D/g, '');
-      if (clean.length !== 14) {
-        showToast('Digite os 14 números do CNPJ');
-        return;
-      }
+      if (clean.length !== 14) { showToast('Digite os 14 números do CNPJ'); return; }
       copyText(clean);
       try {
         const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${clean}`);
@@ -1529,13 +1999,14 @@
             Situação: <strong>${esc(d.descricao_situacao_cadastral || 'Consultada')}</strong> · ${esc(d.municipio || '')}/${esc(d.uf || '')}
           </div>
         `;
-        renderMain();
-      } catch (_e) {
-        showToast('CNPJ copiado p/ emissão nos portais');
-      }
+        const holder = document.getElementById('cnpjInfoHolder');
+        if (holder) holder.innerHTML = STATE.cnpjInfoHtml;
+      } catch (_e) { showToast('CNPJ copiado p/ emissão nos portais'); }
     }
 
     function openCertPortal(url) {
+      const inp = document.getElementById('cnpjCertInput');
+      if (inp) STATE.cnpjQuery = inp.value.trim();
       const clean = STATE.cnpjQuery.replace(/\D/g, '');
       if (clean) copyText(clean);
       window.open(url, '_blank', 'noopener,noreferrer');
@@ -1545,32 +2016,22 @@
       if (STATE.fipeMarcas.length) return;
       try {
         const res = await fetch('https://parallelum.com.br/fipe/api/v1/carros/marcas');
-        if (res.ok) {
-          STATE.fipeMarcas = await res.json();
-          renderMain();
-        }
+        if (res.ok) { STATE.fipeMarcas = await res.json(); renderMain(); }
       } catch (_e) {}
     }
-
     async function onFipeMarcaChange(codMarca) {
-      STATE.fipeSelMarca = codMarca;
-      STATE.fipeSelModelo = '';
-      STATE.fipeSelAno = '';
-      STATE.fipeModelos = [];
-      STATE.fipeAnos = [];
+      STATE.fipeSelMarca = codMarca; STATE.fipeSelModelo = ''; STATE.fipeSelAno = '';
+      STATE.fipeModelos = []; STATE.fipeAnos = [];
       if (!codMarca) { renderMain(); return; }
       try {
         const res = await fetch(`https://parallelum.com.br/fipe/api/v1/carros/marcas/${codMarca}/modelos`);
         const j = await res.json();
         STATE.fipeModelos = (j && j.modelos) ? j.modelos : [];
         renderMain();
-      } catch (_e) { showToast('Falha ao listar modelos FIPE'); }
+      } catch (_e) {}
     }
-
     async function onFipeModeloChange(codModelo) {
-      STATE.fipeSelModelo = codModelo;
-      STATE.fipeSelAno = '';
-      STATE.fipeAnos = [];
+      STATE.fipeSelModelo = codModelo; STATE.fipeSelAno = ''; STATE.fipeAnos = [];
       if (!codModelo) { renderMain(); return; }
       try {
         const res = await fetch(`https://parallelum.com.br/fipe/api/v1/carros/marcas/${STATE.fipeSelMarca}/modelos/${codModelo}/anos`);
@@ -1578,7 +2039,6 @@
         renderMain();
       } catch (_e) {}
     }
-
     async function onFipeAnoChange(codAno) {
       STATE.fipeSelAno = codAno;
       if (!codAno) return;
@@ -1594,17 +2054,141 @@
             <div style="font-weight:700;font-size:14px">${esc(v.Marca)} · ${esc(v.Modelo)}</div>
             <div class="pj-row-between" style="padding-top:6px;border-top:1px solid var(--pj-divider)">
               <span class="pj-mono" style="font-size:15px;font-weight:700;color:var(--pj-blue)">${esc(v.Valor)}</span>
-              <span style="font-size:11.5px;color:var(--pj-ink-muted)">Ano ${esc(v.AnoModelo)} · Toque p/ copiar</span>
+              <span style="font-size:11.5px;color:var(--pj-ink-muted)">Ano ${esc(v.AnoModelo)} · Copiar</span>
             </div>
           </div>
         `;
         renderMain();
-      } catch (_e) { showToast('Erro ao consultar preço FIPE'); }
+      } catch (_e) {}
+    }
+
+    /* ============================================================================
+       RENDERIZADORES PARCIAIS DE BUSCA (ZERO PERDA DE FOCO NO TECLADO DO IPHONE!)
+       ============================================================================ */
+    function buildProcessosListHtml() {
+      const q = normSearch(STATE.procSearch);
+      const list = STATE.processes.filter(p => {
+        if (STATE.procFilter !== 'todos' && p.grupo !== STATE.procFilter) return false;
+        if (STATE.hideTransitado && p.transitado) return false;
+        if (q && !normSearch(`${p.cnj} ${p.partes} ${p.vara}`).includes(q)) return false;
+        return true;
+      });
+      if (!list.length) return `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted);padding:20px">Nenhum registro encontrado.</div>`;
+      return list.map(p => `
+        <div onclick="openProcessSheet('${esc(p.id)}')" class="pj-card pj-card-tap pj-stack-xs">
+          <div class="pj-row-between">
+            <span class="pj-mono truncate" style="font-size:12px;font-weight:700;color:var(--pj-blue)">${esc(p.cnj)}</span>
+            <button onclick="event.stopPropagation(); copyText('${esc(p.cnj)}')" class="pj-btn-ghost" style="padding:3px 8px">${svgCopy()}<span>Copiar</span></button>
+          </div>
+          <div style="font-weight:700;font-size:13.5px">${esc(p.partes)}</div>
+          <div style="font-size:12px;color:var(--pj-ink-muted)">${esc(p.vara)}</div>
+          <div class="pj-row-between" style="padding-top:6px;border-top:1px solid var(--pj-divider)">
+            <span class="pj-badge ${esc(p.badgeClass || 'pj-badge-blue')}">${esc(p.fase)}</span>
+            <span class="pj-tabular" style="font-size:11.5px;color:var(--pj-ink-secondary)">${esc(p.valorRisco || '')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    function onProcSearchInput(val) {
+      STATE.procSearch = val;
+      const box = document.getElementById('procListContainer');
+      if (box) box.innerHTML = buildProcessosListHtml();
+    }
+
+    function buildContratosListHtml() {
+      const q = normSearch(STATE.contractSearch);
+      const list = STATE.contracts.filter(c => {
+        if (STATE.contractFilter === 'regional' && c.origem !== 'regional') return false;
+        if (STATE.contractFilter === 'nacionalpb' && c.origem !== 'nacionalpb') return false;
+        if (STATE.contractFilter === 'vencer' && !c.alerta90d) return false;
+        if (q && !normSearch(`${c.numero} ${c.empresa} ${c.objeto} ${c.municipio || ''}`).includes(q)) return false;
+        return true;
+      });
+      if (!list.length) return `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted);padding:20px">Nenhum contrato encontrado.</div>`;
+      return list.map(c => `
+        <div onclick="openContractSheet('${esc(c.id)}')" class="pj-card pj-card-tap pj-stack-xs">
+          <div class="pj-row-between">
+            <span class="pj-mono" style="font-size:12px;font-weight:700;color:var(--pj-blue)">${esc(c.numero)}</span>
+            <span class="pj-badge pj-mono ${c.alerta90d ? 'pj-badge-amber' : 'pj-badge-emerald'}">${esc(c.vigencia)} (${c.diasRestantes}d)</span>
+          </div>
+          <div style="font-weight:700;font-size:13.5px">${esc(c.empresa)}</div>
+          <div class="line-clamp-2" style="font-size:12px;color:var(--pj-ink-secondary)">${esc(c.objeto)}</div>
+          <div class="pj-row-between" style="padding-top:6px;border-top:1px solid var(--pj-divider);font-size:12px">
+            <span class="pj-mono" style="font-weight:700;color:var(--pj-navy)">${esc(c.valor)}</span>
+            <span class="truncate" style="color:var(--pj-ink-muted);max-width:55%">${esc(c.municipio || c.categoria || '')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    function onContractSearchInput(val) {
+      STATE.contractSearch = val;
+      const box = document.getElementById('contractListContainer');
+      if (box) box.innerHTML = buildContratosListHtml();
+    }
+
+    function buildPrecedentesListHtml() {
+      const q = normSearch(STATE.consultaSearch);
+      const terms = q.split(/\s+/).filter(Boolean);
+      const court = STATE.precCourt || 'all';
+      const filtered = [];
+      for (const p of STATE.precedents) {
+        if (court !== 'all') {
+          const pTrib = String(p.tribunal || p.cod || '').toUpperCase();
+          if (court === 'PB' && !/TRT13|TJPB|TRF5/.test(pTrib)) continue;
+          else if (court !== 'PB' && !pTrib.includes(court)) continue;
+        }
+        if (terms.length) {
+          const hay = normSearch(`${p.cod || ''} ${p.titulo || ''} ${p.texto || ''} ${p.tags || ''}`);
+          let ok = true;
+          for (let i = 0; i < terms.length; i++) {
+            if (!hay.includes(terms[i])) { ok = false; break; }
+          }
+          if (!ok) continue;
+        }
+        filtered.push(p);
+        if (filtered.length >= 60) break;
+      }
+      if (!filtered.length) return `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted);padding:20px">Nenhum precedente localizado para "${esc(STATE.consultaSearch)}".</div>`;
+      return filtered.map(p => `
+        <div class="pj-card pj-stack-xs">
+          <div class="pj-row-between">
+            <strong style="font-size:12.5px;color:var(--pj-blue)">${esc(p.cod)}</strong>
+            <button onclick="copyText(this.dataset.clip)" data-clip="${esc((p.cod + (p.titulo ? ' — ' + p.titulo : '') + ': ' + p.texto))}" class="pj-btn-ghost" style="padding:3px 8px">${svgCopy()}<span>Copiar</span></button>
+          </div>
+          ${p.titulo ? `<div style="font-size:12.5px;font-weight:700;color:var(--pj-ink)">${esc(p.titulo)}</div>` : ''}
+          <div class="pj-justify" style="font-size:12px;color:var(--pj-ink-secondary)">${esc(p.texto)}</div>
+        </div>
+      `).join('');
+    }
+    function onPrecSearchInput(val) {
+      STATE.consultaSearch = val;
+      const box = document.getElementById('precResultsContainer');
+      if (box) box.innerHTML = buildPrecedentesListHtml();
+    }
+
+    function buildNormativaListHtml() {
+      const q = normSearch(STATE.consultaSearch);
+      const items = STATE.normativos.filter(n => !q || normSearch(`${n.art} ${n.fonte || ''} ${n.texto}`).includes(q)).slice(0, 60);
+      if (!items.length) return `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted);padding:20px">Nenhum dispositivo localizado.</div>`;
+      return items.map(n => `
+        <div class="pj-card pj-stack-xs">
+          <div class="pj-row-between">
+            <strong style="font-size:12.5px;color:var(--pj-blue)">${esc(n.art)}</strong>
+            <span class="pj-badge pj-badge-neutral">${esc(n.fonte || 'Norma')}</span>
+          </div>
+          <div class="pj-justify" style="font-size:12px;color:var(--pj-ink-secondary)">${esc(n.texto)}</div>
+        </div>
+      `).join('');
+    }
+    function onNormSearchInput(val) {
+      STATE.consultaSearch = val;
+      const box = document.getElementById('normResultsContainer');
+      if (box) box.innerHTML = buildNormativaListHtml();
     }
 
     /* ==================== RENDERIZAÇÃO DAS 6 ABAS ==================== */
     function renderHoje() {
-      const openTasks = STATE.tasks.filter(t => !t.done).length;
+      const openTasks = STATE.tasks.filter(t => t && !t.done).length;
       const unreadDjen = STATE.djenItems.filter(d => !d.lida && !d.transitado).length;
       const dueContracts = STATE.contracts.filter(c => c.alerta90d);
 
@@ -1619,32 +2203,32 @@
 
         <div class="pj-grid-2">
           <div onclick="switchTab('processos')" class="pj-card pj-card-tap">
-            <div class="pj-row-between"><span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Prazos ≤ 5 dias</span></div>
+            <span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Prazos ≤ 5 dias</span>
             <div class="pj-tabular" style="font-size:21px;font-weight:700;color:var(--pj-navy);margin-top:4px">${String(STATE.deadlines.length).padStart(2,'0')}</div>
             <div style="font-size:11.5px;font-weight:600;color:var(--pj-red);margin-top:2px">${STATE.deadlines.length ? 'Toque p/ conferir' : 'Nenhum pendente'}</div>
           </div>
 
           <div onclick="switchTab('djen')" class="pj-card pj-card-tap">
-            <div class="pj-row-between"><span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Intimações DJEN</span></div>
+            <span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Intimações DJEN</span>
             <div class="pj-tabular" style="font-size:21px;font-weight:700;color:var(--pj-navy);margin-top:4px">${String(STATE.djenItems.length).padStart(2,'0')}</div>
             <div style="font-size:11.5px;font-weight:600;color:${unreadDjen > 0 ? 'var(--pj-red)' : 'var(--pj-emerald)'};margin-top:2px">${unreadDjen > 0 ? `${unreadDjen} nova(s) p/ ler` : 'Em dia'}</div>
           </div>
 
           <div onclick="switchTab('contratos')" class="pj-card pj-card-tap">
-            <div class="pj-row-between"><span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Contratos</span></div>
+            <span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Contratos</span>
             <div class="pj-tabular" style="font-size:21px;font-weight:700;color:var(--pj-navy);margin-top:4px">${STATE.contracts.length}</div>
             <div style="font-size:11.5px;font-weight:600;color:var(--pj-amber);margin-top:2px">${dueContracts.length} em alerta ≤ 90d</div>
           </div>
 
           <div onclick="switchTab('tarefas')" class="pj-card pj-card-tap">
-            <div class="pj-row-between"><span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Tarefas Abertas</span></div>
+            <span style="font-size:12px;font-weight:600;color:var(--pj-ink-muted)">Tarefas Ativas</span>
             <div class="pj-tabular" style="font-size:21px;font-weight:700;color:var(--pj-navy);margin-top:4px">${String(openTasks).padStart(2,'0')}</div>
             <div style="font-size:11.5px;font-weight:600;color:var(--pj-emerald);margin-top:2px">Sincronia Drive</div>
           </div>
         </div>
 
         <div class="pj-stack-xs">
-          <div class="pj-row-between"><h2 class="pj-section-label">Prazos Próximos</h2></div>
+          <h2 class="pj-section-label">Prazos Próximos</h2>
           ${STATE.deadlines.length === 0 ? `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted)">Nenhum prazo crítico nos próximos 5 dias.</div>` :
             STATE.deadlines.slice(0, 8).map(d => `
               <div onclick="openDeadlineSheet('${esc(d.id)}')" class="pj-card pj-card-tap pj-stack-xs">
@@ -1792,16 +2376,28 @@
                   <div style="display:flex;align-items:center;gap:6px;min-width:0">
                     <span class="pj-badge ${!d.lida ? 'pj-badge-red' : 'pj-badge-neutral'}">${!d.lida ? 'Nova' : 'Conferida'}</span>
                     <span class="truncate" style="font-size:12px;font-weight:700;color:var(--pj-blue)">${esc(d.tribunal)}</span>
+                    ${d.prazoBadge ? `<span class="pj-badge pj-badge-amber pj-mono">${esc(d.prazoBadge)}</span>` : ''}
                   </div>
                   <span class="pj-badge pj-badge-blue">${esc(d.origemTag)}</span>
                 </div>
-                <div style="font-weight:700;font-size:13.5px">${esc(d.tipoCom)}</div>
-                <div class="pj-row-between" style="font-size:12px">
-                  <span class="pj-mono truncate" style="font-weight:600">${esc(d.processo)}</span>
+
+                <!-- Título Sintético Reconhecido por Padrão Linguístico -->
+                <div style="font-weight:700;font-size:13.5px;line-height:1.3">${esc(d.atoSintetico || d.tipoCom)}</div>
+
+                <div class="pj-row-between" style="font-size:11.5px">
+                  <span class="pj-mono truncate" style="font-weight:600;color:var(--pj-ink-secondary)">${esc(d.processo)}</span>
                   <span class="pj-mono" style="color:var(--pj-ink-muted)">${esc(d.dataDisp)}</span>
                 </div>
-                <div class="line-clamp-2 pj-justify" style="font-size:12px;color:var(--pj-ink-secondary)">${esc(d.teor)}</div>
-                <div class="pj-row-between" style="padding-top:7px;border-top:1px solid var(--pj-divider)">
+
+                ${d.partes && d.partes !== 'Processo Judicial' ? `<div class="truncate" style="font-size:11.5px;color:var(--pj-ink-muted)">${esc(d.partes)}</div>` : ''}
+
+                <!-- Síntese Linguística Limpa (sem cabeçalho repetitivo do PJe) -->
+                <div class="pj-djen-synth pj-justify">
+                  <div style="font-weight:600;color:var(--pj-ink)">${esc(d.resumoHumano || d.sintese || '')}</div>
+                  ${d.trechoChave && !/^(?:PODER\s+JUDICI|TRIBUNAL\s+REGIONAL)/i.test(d.trechoChave) ? `<div class="line-clamp-2" style="margin-top:4px;font-size:11.5px;color:var(--pj-ink-muted);font-style:italic">«${esc(d.trechoChave)}»</div>` : ''}
+                </div>
+
+                <div class="pj-row-between" style="padding-top:6px;border-top:1px solid var(--pj-divider)">
                   <button onclick="toggleDjenRead('${esc(d.id)}', event)" class="pj-btn-ghost" style="padding:4px 9px">${d.lida ? 'Reabrir' : '✓ Conferida'}</button>
                   <span style="font-size:12px;font-weight:600;color:var(--pj-blue)">Ler teor &amp; prazo →</span>
                 </div>
@@ -1812,22 +2408,14 @@
     }
 
     function renderProcessos() {
-      const q = STATE.procSearch.toLowerCase().trim();
       const pills = [
         { id: '13aj', label: 'Ações — 13ª/AJ' },
         { id: 'geral', label: 'Ações — Geral' },
         { id: 'multas', label: 'Multas Contratuais' },
         { id: 'todos', label: 'Todos' }
       ];
-      const list = STATE.processes.filter(p => {
-        if (STATE.procFilter !== 'todos' && p.grupo !== STATE.procFilter) return false;
-        if (STATE.hideTransitado && p.transitado) return false;
-        if (q && !(`${p.cnj} ${p.partes} ${p.vara}`.toLowerCase().includes(q))) return false;
-        return true;
-      });
-
       return `
-        <input type="search" value="${esc(STATE.procSearch)}" oninput="STATE.procSearch=this.value; renderMain();" placeholder="Pesquisar nº CNJ, parte ou juízo..." class="pj-input" />
+        <input type="search" value="${esc(STATE.procSearch)}" oninput="onProcSearchInput(this.value)" placeholder="Pesquisar nº CNJ, parte ou juízo..." class="pj-input" />
         <div class="pj-strip">
           ${pills.map(p => `<button onclick="STATE.procFilter='${p.id}'; renderMain();" class="pj-pill ${STATE.procFilter === p.id ? 'pj-pill-active' : ''}">${p.label}</button>`).join('')}
         </div>
@@ -1835,102 +2423,71 @@
           <span style="font-weight:500;color:var(--pj-ink-secondary)">Ocultar processos transitados em julgado</span>
           <input type="checkbox" ${STATE.hideTransitado ? 'checked' : ''} onchange="STATE.hideTransitado=this.checked; renderMain();" />
         </label>
-        <div class="pj-stack-sm">
-          ${list.length === 0 ? `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted);padding:20px">Nenhum registro encontrado.</div>` :
-            list.map(p => `
-              <div onclick="openProcessSheet('${esc(p.id)}')" class="pj-card pj-card-tap pj-stack-xs">
-                <div class="pj-row-between">
-                  <span class="pj-mono truncate" style="font-size:12px;font-weight:700;color:var(--pj-blue)">${esc(p.cnj)}</span>
-                  <button onclick="event.stopPropagation(); copyText('${esc(p.cnj)}')" class="pj-btn-ghost" style="padding:3px 8px">${svgCopy()}<span>Copiar</span></button>
-                </div>
-                <div style="font-weight:700;font-size:13.5px">${esc(p.partes)}</div>
-                <div style="font-size:12px;color:var(--pj-ink-muted)">${esc(p.vara)}</div>
-                <div class="pj-row-between" style="padding-top:6px;border-top:1px solid var(--pj-divider)">
-                  <span class="pj-badge ${esc(p.badgeClass || 'pj-badge-blue')}">${esc(p.fase)}</span>
-                  <span class="pj-tabular" style="font-size:11.5px;color:var(--pj-ink-secondary)">${esc(p.valorRisco || '')}</span>
-                </div>
-              </div>
-            `).join('')}
-        </div>
+        <div id="procListContainer" class="pj-stack-sm">${buildProcessosListHtml()}</div>
       `;
     }
 
     function renderContratos() {
-      const q = STATE.contractSearch.toLowerCase().trim();
       const filters = [
         { id: 'todos', label: `Todos (${STATE.contracts.length})` },
         { id: 'regional', label: 'Regionais' },
         { id: 'nacionalpb', label: 'Nacionais · PB' },
         { id: 'vencer', label: 'Vigência ≤ 90d' }
       ];
-      const list = STATE.contracts.filter(c => {
-        if (STATE.contractFilter === 'regional' && c.origem !== 'regional') return false;
-        if (STATE.contractFilter === 'nacionalpb' && c.origem !== 'nacionalpb') return false;
-        if (STATE.contractFilter === 'vencer' && !c.alerta90d) return false;
-        if (q && !(`${c.numero} ${c.empresa} ${c.objeto} ${c.municipio || ''}`.toLowerCase().includes(q))) return false;
-        return true;
-      });
-
       return `
-        <input type="search" value="${esc(STATE.contractSearch)}" oninput="STATE.contractSearch=this.value; renderMain();" placeholder="Nº do contrato, contratada, objeto ou município..." class="pj-input" />
+        <input type="search" value="${esc(STATE.contractSearch)}" oninput="onContractSearchInput(this.value)" placeholder="Nº do contrato, contratada, objeto ou município..." class="pj-input" />
         <div class="pj-strip">
           ${filters.map(f => `<button onclick="STATE.contractFilter='${f.id}'; renderMain();" class="pj-pill ${STATE.contractFilter === f.id ? 'pj-pill-active' : ''}">${f.label}</button>`).join('')}
         </div>
-        <div class="pj-stack-sm">
-          ${list.length === 0 ? `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted);padding:20px">Nenhum contrato encontrado.</div>` :
-            list.map(c => `
-              <div onclick="openContractSheet('${esc(c.id)}')" class="pj-card pj-card-tap pj-stack-xs">
-                <div class="pj-row-between">
-                  <span class="pj-mono" style="font-size:12px;font-weight:700;color:var(--pj-blue)">${esc(c.numero)}</span>
-                  <span class="pj-badge pj-mono ${c.alerta90d ? 'pj-badge-amber' : 'pj-badge-emerald'}">${esc(c.vigencia)} (${c.diasRestantes}d)</span>
-                </div>
-                <div style="font-weight:700;font-size:13.5px">${esc(c.empresa)}</div>
-                <div class="line-clamp-2" style="font-size:12px;color:var(--pj-ink-secondary)">${esc(c.objeto)}</div>
-                <div class="pj-row-between" style="padding-top:6px;border-top:1px solid var(--pj-divider);font-size:12px">
-                  <span class="pj-mono" style="font-weight:700;color:var(--pj-navy)">${esc(c.valor)}</span>
-                  <span class="truncate" style="color:var(--pj-ink-muted);max-width:55%">${esc(c.municipio || c.categoria || '')}</span>
-                </div>
-              </div>
-            `).join('')}
-        </div>
+        <div id="contractListContainer" class="pj-stack-sm">${buildContratosListHtml()}</div>
       `;
     }
 
     function renderTarefas() {
-      const cats = ['todas', 'Judicial', 'Administrativo', 'Geral'];
-      const list = STATE.tasks.filter(t => STATE.taskFilter === 'todas' || t.cat === STATE.taskFilter);
+      const activeAll = STATE.tasks.filter(t => t && !t.done);
+      const lists = [
+        { id: 'todas', label: `Minhas Tarefas (${activeAll.length})` },
+        { id: 'Judicial', label: `Judicial (${activeAll.filter(t => t.cat === 'Judicial').length})` },
+        { id: 'Administrativo', label: `Administrativo (${activeAll.filter(t => t.cat === 'Administrativo').length})` },
+        { id: 'Geral', label: `Geral (${activeAll.filter(t => t.cat === 'Geral').length})` }
+      ];
+
+      const visible = activeAll
+        .filter(t => STATE.taskFilter === 'todas' || t.cat === STATE.taskFilter)
+        .sort((a, b) => {
+          const pa = a.prazo || '9999-99-99';
+          const pb = b.prazo || '9999-99-99';
+          return pa.localeCompare(pb);
+        });
+
       return `
-        <div class="pj-card pj-stack-xs">
-          <strong style="font-size:12px">Nova Tarefa ou Despacho (Sincronia Google Drive)</strong>
-          <div style="display:flex;gap:6px">
-            <select id="newTaskCat" class="pj-input" style="width:118px">
-              <option value="Judicial">Judicial</option>
-              <option value="Administrativo">Administrativo</option>
-              <option value="Geral">Geral</option>
-            </select>
-            <input id="newTaskInput" onkeydown="if(event.key==='Enter') addNewTask()" type="text" placeholder="Descrever providência..." class="pj-input" style="flex:1" />
-            <button onclick="addNewTask()" class="pj-btn-primary">Incluir</button>
-          </div>
-        </div>
         <div class="pj-strip">
-          ${cats.map(c => `<button onclick="STATE.taskFilter='${c}'; renderMain();" class="pj-pill ${STATE.taskFilter === c ? 'pj-pill-active' : ''}">${c === 'todas' ? 'Todos os Blocos' : c}</button>`).join('')}
+          ${lists.map(l => `<button onclick="STATE.taskFilter='${l.id}'; renderMain();" class="pj-pill ${STATE.taskFilter === l.id ? 'pj-pill-active' : ''}">${l.label}</button>`).join('')}
         </div>
+
         <div class="pj-stack-xs">
-          ${list.length === 0 ? `<div class="pj-card" style="text-align:center;font-size:12px;color:var(--pj-ink-muted);padding:20px">Nenhuma tarefa neste bloco.</div>` :
-            list.map(t => `
-              <div onclick="toggleTask('${esc(t.id)}')" class="pj-card pj-card-tap" style="display:flex;align-items:flex-start;gap:10px">
-                <span style="margin-top:2px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid ${t.done ? 'var(--pj-emerald)' : 'var(--pj-border-strong)'};background:${t.done ? 'var(--pj-emerald)' : 'var(--pj-surface-subtle)'};color:#FFF">
-                  ${t.done ? '✓' : ''}
-                </span>
+          ${visible.length === 0 ? `
+            <div class="pj-card" style="text-align:center;padding:34px 18px" class="pj-stack-xs">
+              <div style="width:44px;height:44px;border-radius:999px;margin:0 auto 10px;background:var(--pj-emerald-soft);color:var(--pj-emerald);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">✓</div>
+              <div style="font-weight:700;font-size:14px">Tudo em dia nesta lista!</div>
+              <div style="font-size:12px;color:var(--pj-ink-muted);margin-top:4px">Nenhuma tarefa ativa pendente. Toque em "+ Nova tarefa" abaixo para adicionar.</div>
+            </div>
+          ` : visible.map(t => {
+            const chip = formatTaskDateChip(t.prazo);
+            return `
+              <div id="gt_row_${esc(t.id)}" onclick="openGoogleTaskComposer('${esc(t.id)}')" class="gt-row pj-card-tap">
+                <button type="button" onclick="completeGoogleTask('${esc(t.id)}', event)" class="gt-circle" aria-label="Concluir tarefa"></button>
                 <div style="flex:1;min-width:0">
-                  <div style="font-size:12.5px;font-weight:600;${t.done ? 'text-decoration:line-through;color:var(--pj-ink-muted)' : ''}">${esc(t.texto)}</div>
-                  <div style="margin-top:5px;display:flex;gap:6px;align-items:center">
+                  <div style="font-size:13.5px;font-weight:600;line-height:1.35;color:var(--pj-ink)">${esc(t.texto)}</div>
+                  ${t.detalhes ? `<div class="line-clamp-2" style="font-size:12px;color:var(--pj-ink-muted);margin-top:3px">${esc(t.detalhes)}</div>` : ''}
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px">
+                    ${chip ? `<span class="gt-date-chip ${chip.cls} pj-mono">${esc(chip.label)}</span>` : ''}
                     <span class="pj-badge ${t.cat === 'Judicial' ? 'pj-badge-blue' : t.cat === 'Administrativo' ? 'pj-badge-emerald' : 'pj-badge-neutral'}">${esc(t.cat)}</span>
-                    ${t.prazo ? `<span class="pj-mono" style="font-size:11px;color:var(--pj-ink-muted)">${esc(t.prazo.split('-').reverse().join('/'))}</span>` : ''}
                   </div>
                 </div>
               </div>
-            `).join('')}
+            `;
+          }).join('')}
         </div>
       `;
     }
@@ -1942,12 +2499,8 @@
       const out = document.getElementById('calcOut');
       if (!startStr || !out || isNaN(dias)) return;
       let dt;
-      if (tipo === 'uteis') {
-        dt = addBusinessDays(startStr, dias);
-      } else {
-        dt = new Date(startStr + 'T12:00:00');
-        dt.setDate(dt.getDate() + dias);
-      }
+      if (tipo === 'uteis') dt = addBusinessDays(startStr, dias);
+      else { dt = new Date(startStr + 'T12:00:00'); dt.setDate(dt.getDate() + dias); }
       const iso = dt.toISOString().slice(0, 10).split('-').reverse().join('/');
       out.textContent = `Termo final estimado: ${iso} (${dias} dias ${tipo === 'uteis' ? 'úteis — CPC' : 'corridos'})`;
     }
@@ -1980,12 +2533,12 @@
     function renderConsulta() {
       if (STATE.activeTool === 'hub') {
         const cards = [
-          { id: 'precedentes', title: 'Precedentes — Súmulas, Temas e Teses', sub: `${STATE.precedents.length} precedentes offline no aparelho (STF, STJ e TST)`, badge: 'Offline · Busca Instantânea' },
+          { id: 'precedentes', title: 'Precedentes — Súmulas, Temas e Teses', sub: `${STATE.precedents.length} precedentes vigentes offline no aparelho`, badge: 'Offline · Busca Fluida' },
           { id: 'normativa', title: 'Consulta Normativa Offline', sub: 'Regulamento Interno, Lei nº 13.303/2016 e IN SEGES 65/2021', badge: 'Offline' },
           { id: 'prazos', title: 'Contagem Rápida de Prazos', sub: 'Simulador processual (CPC c/ feriados sincronizados) e vigências', badge: '100% Local' },
           { id: 'aditivos', title: 'Limites de Aditivos (Art. 81)', sub: 'Cálculo imediato de 25% e 50% sem compensação (Lei 13.303)', badge: '100% Local' },
           { id: 'bacen', title: 'Calculadora de Índices — BACEN SGS', sub: 'Correção por datas reais (IPCA, SELIC, INPC, IGP-M e TR) via BCB', badge: 'API Oficial BCB' },
-          { id: 'certidoes', title: 'Central de Certidões (6 em 1)', sub: 'Consulta cadastral CNPJ + emissão direta nos 6 portais oficiais', badge: 'BrasilAPI + Portais' },
+          { id: 'certidoes', title: 'Central de Certidões (6 em 1)', sub: 'Consulta cadastral CNPJ + emissão direta nos 6 portais oficiais', badge: 'Links Oficiais Ativos' },
           { id: 'fipe', title: 'Tabela FIPE — Veículos e Frota', sub: 'Consulta ao vivo por Marca, Modelo e Ano direto no celular', badge: 'API FIPE Ao Vivo' }
         ];
         return `
@@ -2008,42 +2561,30 @@
       }
 
       if (STATE.activeTool === 'precedentes') {
-        const q = STATE.consultaSearch.toLowerCase().trim();
-        const items = STATE.precedents.filter(p => !q || `${p.cod} ${p.texto}`.toLowerCase().includes(q)).slice(0, 60);
+        const courts = [
+          { id: 'all', label: 'Todos' },
+          { id: 'STF', label: 'STF' },
+          { id: 'STJ', label: 'STJ' },
+          { id: 'TST', label: 'TST' },
+          { id: 'TCU', label: 'TCU' },
+          { id: 'PB', label: 'TRT13 / TJPB / TRF5' },
+          { id: 'AGU', label: 'AGU' }
+        ];
         return `
-          ${toolBackHeader('Precedentes Qualificados', `${STATE.precedents.length} registros disponíveis offline`)}
-          <input type="search" value="${esc(STATE.consultaSearch)}" oninput="STATE.consultaSearch=this.value; renderMain();" placeholder="Buscar súmula, tema ou palavra-chave..." class="pj-input" />
-          <div class="pj-stack-sm">
-            ${items.map(p => `
-              <div class="pj-card pj-stack-xs">
-                <div class="pj-row-between">
-                  <strong style="font-size:12px;color:var(--pj-blue)">${esc(p.cod)}</strong>
-                  <button onclick="copyText('${esc((p.cod + ': ' + p.texto).replace(/'/g, ''))}')" class="pj-btn-ghost" style="padding:3px 8px">${svgCopy()}<span>Copiar</span></button>
-                </div>
-                <div class="pj-justify" style="font-size:12px;color:var(--pj-ink-secondary)">${esc(p.texto)}</div>
-              </div>
-            `).join('')}
+          ${toolBackHeader('Precedentes Qualificados', `${STATE.precedents.length} precedentes vigentes offline`)}
+          <input id="precSearchInput" type="search" value="${esc(STATE.consultaSearch)}" oninput="onPrecSearchInput(this.value)" placeholder="Digite número (ex: 331, 246, 929) ou tema..." class="pj-input" autocomplete="off" autocorrect="off" />
+          <div class="pj-strip">
+            ${courts.map(c => `<button onclick="STATE.precCourt='${c.id}'; document.querySelectorAll('[data-pcourt]').forEach(b=>b.classList.toggle('pj-pill-active',b.dataset.pcourt==='${c.id}')); onPrecSearchInput(STATE.consultaSearch);" data-pcourt="${c.id}" class="pj-pill ${STATE.precCourt === c.id ? 'pj-pill-active' : ''}">${c.label}</button>`).join('')}
           </div>
+          <div id="precResultsContainer" class="pj-stack-sm">${buildPrecedentesListHtml()}</div>
         `;
       }
 
       if (STATE.activeTool === 'normativa') {
-        const q = STATE.consultaSearch.toLowerCase().trim();
-        const items = STATE.normativos.filter(n => !q || `${n.art} ${n.texto}`.toLowerCase().includes(q)).slice(0, 60);
         return `
           ${toolBackHeader('Consulta Normativa', 'Pesquisa instantânea offline')}
-          <input type="search" value="${esc(STATE.consultaSearch)}" oninput="STATE.consultaSearch=this.value; renderMain();" placeholder="Pesquisar artigo, vigência, aditivo..." class="pj-input" />
-          <div class="pj-stack-sm">
-            ${items.map(n => `
-              <div class="pj-card pj-stack-xs">
-                <div class="pj-row-between">
-                  <strong style="font-size:12px;color:var(--pj-blue)">${esc(n.art)}</strong>
-                  <span class="pj-badge pj-badge-neutral">${esc(n.fonte || 'Norma')}</span>
-                </div>
-                <div class="pj-justify" style="font-size:12px;color:var(--pj-ink-secondary)">${esc(n.texto)}</div>
-              </div>
-            `).join('')}
-          </div>
+          <input type="search" value="${esc(STATE.consultaSearch)}" oninput="onNormSearchInput(this.value)" placeholder="Pesquisar artigo, vigência, aditivo..." class="pj-input" autocomplete="off" />
+          <div id="normResultsContainer" class="pj-stack-sm">${buildNormativaListHtml()}</div>
         `;
       }
 
@@ -2069,9 +2610,7 @@
                 </select>
               </div>
             </div>
-            <div id="calcOut" class="pj-mono" style="background:var(--pj-blue-soft);border:1px solid var(--pj-blue-border);color:var(--pj-blue);padding:11px;border-radius:11px;font-weight:700">
-              Altere os campos ou confira o termo final estimado acima.
-            </div>
+            <div id="calcOut" class="pj-mono" style="background:var(--pj-blue-soft);border:1px solid var(--pj-blue-border);color:var(--pj-blue);padding:11px;border-radius:11px;font-weight:700"></div>
           </div>
         `;
       }
@@ -2142,29 +2681,29 @@
 
       if (STATE.activeTool === 'certidoes') {
         const portals = [
-          { nome: 'Certidão Conjunta RFB / PGFN (Federal)', orgao: 'Receita Federal', url: 'https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PJ/Emitir' },
-          { nome: 'Certidão Negativa de Débitos Trabalhistas (CNDT)', orgao: 'TST', url: 'https://cndt-certidao.tst.jus.br/inicio.faces' },
-          { nome: 'Regularidade do Empregador (CRF / FGTS)', orgao: 'Caixa', url: 'https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf' },
-          { nome: 'Certidão Consolidada de Pessoa Jurídica', orgao: 'TCU', url: 'https://certidoes-apf.apps.tcu.gov.br/' },
-          { nome: 'Cadastro de Empresas Inidôneas e Suspensas (CEIS)', orgao: 'Portal da Transparência', url: 'https://portaldatransparencia.gov.br/sancoes/consulta?cadastro=1' },
-          { nome: 'Cadastro Nacional de Empresas Punidas (CNEP)', orgao: 'Portal da Transparência', url: 'https://portaldatransparencia.gov.br/sancoes/consulta?cadastro=2' }
+          { nome: '1. RFB / PGFN (Tributos Federais e Dívida Ativa)', orgao: 'Receita Federal · Portal Novo Oficial', url: 'https://servicos.receitafederal.gov.br/servico/certidoes/#/home/cnpj' },
+          { nome: '2. FGTS — CRF (Regularidade do Empregador)', orgao: 'Caixa Econômica Federal', url: 'https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf' },
+          { nome: '3. CNDT (Débitos Trabalhistas — TST)', orgao: 'Tribunal Superior do Trabalho', url: 'https://cndt-certidao.tst.jus.br/inicio.faces' },
+          { nome: '4. TCU Consolidada PJ (TCU + CEIS + CNEP + CNJ)', orgao: 'Tribunal de Contas da União (4 em 1)', url: 'https://certidoes-apf.apps.tcu.gov.br/' },
+          { nome: '5. CEIS (Empresas Inidôneas e Suspensas)', orgao: 'Portal da Transparência — CGU', url: 'https://portaldatransparencia.gov.br/sancoes/consulta' },
+          { nome: '6. CGU Correcional (ePAD, CGU-PJ, CNEP e CEPIM)', orgao: 'Sistema de Certidões — CGU', url: 'https://certidoes.cgu.gov.br/' }
         ];
         return `
           ${toolBackHeader('Central de Certidões (6 em 1)', 'Consulta CNPJ + abertura direta no Safari')}
           <div class="pj-card pj-stack-xs" style="font-size:12.5px">
-            <strong>CNPJ da Empresa</strong>
+            <strong>CNPJ da Contratada / Licitante</strong>
             <div style="display:flex;gap:6px">
               <input id="cnpjCertInput" type="text" inputmode="numeric" value="${esc(STATE.cnpjQuery)}" oninput="STATE.cnpjQuery=this.value" placeholder="00.000.000/0001-00" class="pj-input pj-mono" style="flex:1" />
               <button onclick="lookupCnpjLive()" class="pj-btn-primary">Consultar CNPJ</button>
             </div>
-            ${STATE.cnpjInfoHtml}
+            <div id="cnpjInfoHolder">${STATE.cnpjInfoHtml}</div>
           </div>
           <div class="pj-stack-xs">
             ${portals.map(pt => `
               <div onclick="openCertPortal('${pt.url}')" class="pj-card pj-card-tap pj-row-between">
                 <div style="min-width:0">
                   <div class="truncate" style="font-weight:700;font-size:13px">${pt.nome}</div>
-                  <div style="font-size:11.5px;color:var(--pj-ink-muted)">${pt.orgao} · Copia o CNPJ limpo ao abrir</div>
+                  <div style="font-size:11.5px;color:var(--pj-ink-muted)">${pt.orgao} · Copia CNPJ limpo ao abrir</div>
                 </div>
                 <span class="pj-badge pj-badge-blue">Emitir ↗</span>
               </div>
@@ -2173,7 +2712,6 @@
         `;
       }
 
-      // FIPE ao vivo
       return `
         ${toolBackHeader('Tabela FIPE — Veículos e Frota', 'Consulta oficial ao vivo')}
         <div class="pj-card pj-stack-sm" style="font-size:12.5px">
@@ -2205,6 +2743,7 @@
 
     function renderMain() {
       const el = document.getElementById('appMain');
+      document.getElementById('gtFabBtn')?.classList.toggle('hidden', STATE.activeTab !== 'tarefas');
       if (STATE.activeTab === 'hoje') el.innerHTML = renderHoje();
       else if (STATE.activeTab === 'djen') el.innerHTML = renderDjen();
       else if (STATE.activeTab === 'processos') el.innerHTML = renderProcessos();
@@ -2214,25 +2753,33 @@
       if (STATE.activeTab === 'consulta' && STATE.activeTool === 'prazos') calcPrazoRapido();
     }
 
-    /* ==================== BOOTSTRAP DO PWA ==================== */
+    /* ==================== BOOTSTRAP DO PWA + CARREGADOR OTA ==================== */
     (async function boot() {
       applyThemeUI();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          try { reg.update(); } catch (_e) {}
+        }).catch(() => {});
       }
 
       try {
         const savedCreds = await idbGet('creds');
         const savedOutbox = await idbGet('outbox');
         const savedCache = await idbGet('cache_data');
+        const savedOta = await idbGet('ota_engine');
         if (savedCreds) STATE.creds = savedCreds;
         if (Array.isArray(savedOutbox)) STATE.outbox = savedOutbox;
         if (savedCache && typeof savedCache === 'object') {
           Object.assign(STATE, savedCache);
+          // Garante limpeza imediata de tarefas concluídas e enriquecimento linguístico DJEN sobre o cache existente!
+          STATE.tasks = (STATE.tasks || []).filter(t => t && !t.done);
+          STATE.djenItems = enrichAndDedupeDjenList(STATE.djenItems || []);
+        }
+        if (savedOta) {
+          await applyVerifiedOtaBundle(savedOta, false);
         }
       } catch (_e) {}
 
-      // Pareamento instantâneo via QR Code nativo do iOS (#pjpair=...)
       if (location.hash && location.hash.includes('pjpair=')) {
         const parsed = parsePairingString(location.hash);
         history.replaceState(null, '', location.pathname + location.search);
@@ -2246,7 +2793,6 @@
       updateCountersUI();
       renderMain();
 
-      // Se já pareado e sem bloqueio biométrico obrigatório, libera direto ou pede FaceID se configurado
       if (STATE.creds && !STATE.creds.passkeyId) {
         STATE.unlocked = true;
         document.getElementById('vaultOverlay').classList.add('hidden');

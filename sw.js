@@ -1,5 +1,5 @@
-/* Painel Jurídico Mobile — Service Worker Offline-First (v14.9.47) */
-const CACHE_NAME = 'painel-juridico-pwa-v14.9.47';
+/* Painel Jurídico Mobile — Service Worker Network-First c/ Fallback Offline (v14.9.49) */
+const CACHE_NAME = 'painel-juridico-pwa-v14.9.49';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,25 +28,18 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Chamadas de API externas (Google Apps Script, DJEN CNJ, BACEN SGS, BrasilAPI, FIPE) nunca vão para o cache estático do SW
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
-  // Estratégia Stale-While-Revalidate para a Casca Vazia PWA
+  // Network-First para refletir atualizações imediatamente quando online, mantendo 100% offline quando sem rede
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
