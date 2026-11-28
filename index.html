@@ -357,7 +357,7 @@
           <div style="min-width:0">
             <div style="display:flex;align-items:center;gap:6px">
               <span class="pj-brand-title">Painel Jurídico</span>
-              <span id="appVersionPill" class="pj-mono pj-ver-pill">v14.9.49</span>
+              <span id="appVersionPill" class="pj-mono pj-ver-pill">v14.9.51</span>
             </div>
             <p class="pj-brand-sub">Gestão Processual, DJEN &amp; Contratos</p>
           </div>
@@ -520,14 +520,6 @@
             <span id="vaultBadge" class="pj-badge pj-badge-neutral">Não pareado</span>
           </div>
 
-          <button id="btnUnlockFaceId" onclick="unlockWithBiometrics()" class="pj-btn-primary hidden" style="width:100%;padding:11px">
-            <span>Desbloquear com FaceID</span>
-          </button>
-
-          <button id="btnSetupFaceId" onclick="registerBiometrics()" class="pj-btn-ghost hidden" style="width:100%;padding:10px">
-            <span>Ativar FaceID neste iPhone</span>
-          </button>
-
           <button onclick="startQrScanner()" class="pj-btn-primary" id="btnScanQr" style="width:100%;padding:11px">
             <span>Parear via QR Code</span>
           </button>
@@ -542,14 +534,18 @@
           </button>
 
           <div id="manualPairBox" class="hidden pj-stack-xs" style="padding-top:4px">
-            <input id="manualPairInput" type="text" class="pj-input pj-mono" placeholder="Cole aqui o código ou link gerado no PC..." />
+            <input id="manualPairInput" type="text" class="pj-input pj-mono" placeholder="Cole aqui o código de uso único (5 min)..." />
             <button onclick="applyManualPairInput()" class="pj-btn-primary" style="width:100%">Confirmar Vínculo</button>
           </div>
+
+          <button id="btnUnpairDevice" onclick="unpairDevice()" class="pj-btn-ghost hidden" style="width:100%;padding:9px;color:var(--pj-red);border-color:var(--pj-red-border);margin-top:4px">
+            <span>Desvincular e Limpar Dados deste iPhone</span>
+          </button>
         </div>
       </div>
 
       <div class="pj-mono" style="padding:10px 15px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--pj-border);text-align:center;font-size:11px;color:var(--pj-ink-muted)">
-        OTA Seguro AES-256-GCM + SHA-256 · iOS
+        AES-256-GCM · Vínculo Único (5 min) · Zero Dados Estáticos
       </div>
     </div>
 
@@ -561,17 +557,16 @@
 
   <script>
     /* ============================================================================
-       PAINEL JURÍDICO MOBILE PWA — v14.9.49
-       Inclui:
-       1. Busca s/ perda de foco no iOS + 2.101 Precedentes c/ títulos completos
-       2. Gestão de Tarefas idêntica ao Google Tarefas (somente ativas + Desfazer)
-       3. Motor de Reconhecimento de Padrões Linguísticos em Intimações DJEN
-       4. Links oficiais atualizados na Central de Certidões 6 em 1 (RFB SPA)
-       5. Receptor OTA Criptografado (AES-256-GCM + SHA-256) p/ updates automáticos
-          via Google Drive sem precisar editar GitHub ou Apps Script novamente!
+       PAINEL JURÍDICO MOBILE PWA — v14.9.50
+       Segurança:
+       - Zero dados sensíveis no bundle estático (casca 100% vazia até pareamento)
+       - Sem FaceID: acesso exclusivo por QR Code ou Código de Vínculo
+       - Pareamento de alta entropia (256 bits), uso único (nonce) e expiração (5 min)
+       - Chave AES-256-GCM derivada exclusivamente do vínculo efêmero (PBKDF2-SHA256)
+       - Receptor OTA Criptografado (AES-256-GCM + SHA-256)
        ============================================================================ */
-    window.PJ_BUILTIN_VERSION = '14.9.49';
-    window.PJ_APP_VERSION = '14.9.49';
+    window.PJ_BUILTIN_VERSION = '14.9.51';
+    window.PJ_APP_VERSION = '14.9.51';
 
     const DB_NAME = 'pj-mobile-vault-v1';
     const STORE_NAME = 'kv';
@@ -1067,10 +1062,12 @@
       return out;
     }
 
-    /* ==================== PAREAMENTO QR CODE + FACEID ==================== */
+    /* ==================== PAREAMENTO SEGURO (QR CODE & CÓDIGO DE VÍNCULO · USO ÚNICO 5 MIN) ==================== */
+    const MAX_PAIR_TTL_MS = 10 * 60 * 1000; // teto máximo de segurança (PC emite c/ 5 min)
+
     function parsePairingString(raw) {
       const s = String(raw || '').trim();
-      if (!s) return null;
+      if (!s) return { ok: false, reason: 'Código de vínculo vazio.' };
       try {
         let b64 = s;
         const hashIdx = s.indexOf('pjpair=');
@@ -1079,23 +1076,153 @@
         while (b64.length % 4) b64 += '=';
         const json = s.startsWith('{') ? JSON.parse(s) : JSON.parse(atob(b64));
         const bridgeUrl = json && (json.u || (json.g ? `https://script.google.com/macros/s/${json.g}/exec` : ''));
-        if (bridgeUrl && json.t && json.k) {
-          return { u: String(bridgeUrl).trim(), t: String(json.t).trim(), k: String(json.k).trim() };
+        const token = String((json && json.t) || '').trim();
+        const key = String((json && json.k) || '').trim();
+        const nonce = String((json && json.n) || '').trim();
+        const rawExp = Number((json && (json.exp || (json.e ? json.e * 1000 : 0))) || 0);
+        const exp = rawExp;
+
+        if (!bridgeUrl || !/^https:\/\//i.test(bridgeUrl)) {
+          return { ok: false, reason: 'Endereço de ponte inválido (requer HTTPS).' };
         }
-      } catch (_e) {}
-      return null;
+        // Exige alta entropia criptográfica (>= 192 bits Base64URL; PC gera 256 bits = 43 chars)
+        if (token.length < 32 || key.length < 32) {
+          return { ok: false, reason: 'Chave ou token com entropia insuficiente.' };
+        }
+        // Exige nonce de uso único (>= 96 bits; PC gera 128 bits) e expiração curta
+        if (nonce.length < 16 || !isFinite(exp) || exp <= 0) {
+          return { ok: false, reason: 'Código antigo sem validade temporária. Atualize o PC p/ v14.9.50 e gere um novo QR.' };
+        }
+        const now = Date.now();
+        if (now > exp) {
+          return { ok: false, reason: 'Código de vínculo expirado (validade de 5 min). Gere um novo QR no PC.' };
+        }
+        if ((exp - now) > MAX_PAIR_TTL_MS) {
+          return { ok: false, reason: 'Janela de expiração inválida. Gere um novo QR no PC.' };
+        }
+
+        return { ok: true, u: String(bridgeUrl).trim(), t: token, k: key, n: nonce, exp };
+      } catch (_e) {
+        return { ok: false, reason: 'Código de vínculo inválido ou corrompido.' };
+      }
     }
 
     async function savePairingAndUnlock(parsed) {
       stopQrScanner();
-      const prev = STATE.creds || {};
-      STATE.creds = { u: parsed.u, t: parsed.t, k: parsed.k, passkeyId: prev.passkeyId || '' };
-      await idbSet('creds', STATE.creds);
-      STATE.unlocked = true;
+      if (!parsed || !parsed.ok) {
+        showToast((parsed && parsed.reason) || 'Código de vínculo inválido');
+        return;
+      }
+      if (Date.now() > parsed.exp) {
+        showToast('Código expirado (limite 5 min). Gere um novo QR no PC.');
+        return;
+      }
+
+      // 1. Verifica uso único localmente (anti-replay no aparelho)
+      let usedNonces = [];
+      try {
+        const saved = await idbGet('used_nonces');
+        if (Array.isArray(saved)) usedNonces = saved;
+      } catch (_e) {}
+      if (usedNonces.includes(parsed.n)) {
+        showToast('Código já utilizado (uso único). Gere um novo QR no PC.');
+        return;
+      }
+
+      showToast('Validando vínculo de uso único...');
+
+      // 2. Valida uso único na nuvem e testa descriptografia AES-256-GCM antes de salvar credenciais
+      try {
+        const pullRes = await fetch(parsed.u, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'pull', token: parsed.t })
+        }).then(r => r.json());
+
+        if (!pullRes || !pullRes.ok) {
+          showToast('Ponte recusou o token de vínculo.');
+          return;
+        }
+
+        const consumeOpId = 'pair_used_' + parsed.n;
+        const alreadyInOps = Array.isArray(pullRes.ops) && pullRes.ops.some(x => x && x.opId === consumeOpId);
+        if (alreadyInOps) {
+          showToast('Este QR/Código já foi consumido (uso único). Gere outro no PC.');
+          return;
+        }
+
+        let decryptedSnap = null;
+        if (pullRes.snapshot && pullRes.snapshot.encryptedSnapshot) {
+          try {
+            decryptedSnap = await decryptPayload(pullRes.snapshot.encryptedSnapshot, parsed.k);
+          } catch (_decErr) {
+            showToast('Chave AES do código não corresponde ao cofre.');
+            return;
+          }
+          if (decryptedSnap && Array.isArray(decryptedSnap.usedPairingNonces) && decryptedSnap.usedPairingNonces.includes(parsed.n)) {
+            showToast('Este QR/Código já foi utilizado anteriormente (uso único).');
+            return;
+          }
+        }
+
+        // 3. Consome o nonce imediatamente na nuvem (AES-256-GCM) e no IndexedDB local
+        const encryptedConsume = await encryptPayload({
+          type: 'consumePairingNonce',
+          nonce: parsed.n,
+          usedAt: new Date().toISOString()
+        }, parsed.k);
+        await fetch(parsed.u, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'pushOp', token: parsed.t, opId: consumeOpId, encryptedOp: encryptedConsume })
+        }).catch(() => {});
+
+        usedNonces = [parsed.n, ...usedNonces].slice(0, 100);
+        await idbSet('used_nonces', usedNonces);
+
+        // 4. Persiste credenciais e aplica dados cifrados recém-baixados
+        STATE.creds = { u: parsed.u, t: parsed.t, k: parsed.k };
+        await idbSet('creds', STATE.creds);
+        STATE.unlocked = true;
+
+        if (decryptedSnap || pullRes.morningDjen) {
+          await applyDecryptedSnapshot(decryptedSnap, pullRes.morningDjen);
+          await persistLocalCache();
+        }
+
+        const hm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('headerSyncStamp').textContent = 'Sync ' + hm;
+        document.getElementById('syncStatusText').textContent = 'Drive OK';
+        updateVaultUI();
+        updateCountersUI();
+        document.getElementById('vaultOverlay').classList.add('hidden');
+        renderMain();
+        showToast('Vínculo único validado e sincronizado!');
+      } catch (_netErr) {
+        showToast('Sem conexão para validar vínculo de uso único.');
+      }
+    }
+
+    async function unpairDevice() {
+      stopQrScanner();
+      STATE.creds = null;
+      STATE.unlocked = false;
+      STATE.deadlines = [];
+      STATE.djenItems = [];
+      STATE.processes = [];
+      STATE.contracts = [];
+      STATE.tasks = [];
+      STATE.outbox = [];
+      try {
+        await idbSet('creds', null);
+        await idbSet('cache_data', null);
+        await idbSet('outbox', []);
+      } catch (_e) {}
       updateVaultUI();
-      document.getElementById('vaultOverlay').classList.add('hidden');
-      showToast('Vínculo estabelecido! Sincronizando...');
-      await syncWithDrive(true);
+      updateCountersUI();
+      renderMain();
+      document.getElementById('vaultOverlay').classList.remove('hidden');
+      showToast('Dispositivo desvinculado e dados locais limpos');
     }
 
     async function pastePairingCode() {
@@ -1103,7 +1230,10 @@
         try {
           const clip = await navigator.clipboard.readText();
           const parsed = parsePairingString(clip);
-          if (parsed) { await savePairingAndUnlock(parsed); return; }
+          if (parsed && parsed.ok) { await savePairingAndUnlock(parsed); return; }
+          if (clip && clip.includes('pjpair=')) {
+            showToast(parsed.reason || 'Código de vínculo inválido');
+          }
         } catch (_e) {}
       }
       document.getElementById('manualPairBox').classList.remove('hidden');
@@ -1113,8 +1243,30 @@
     async function applyManualPairInput() {
       const val = document.getElementById('manualPairInput').value;
       const parsed = parsePairingString(val);
-      if (!parsed) { showToast('Código de vínculo inválido'); return; }
+      if (!parsed || !parsed.ok) { showToast((parsed && parsed.reason) || 'Código de vínculo inválido'); return; }
+      document.getElementById('manualPairInput').value = '';
       await savePairingAndUnlock(parsed);
+    }
+
+    function loadJsQrFallback() {
+      if (typeof window.jsQR === 'function') return Promise.resolve(true);
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
+        'https://unpkg.com/jsqr@1.4.0/dist/jsQR.js'
+      ];
+      return new Promise((resolve) => {
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= urls.length) { resolve(false); return; }
+          const sc = document.createElement('script');
+          sc.src = urls[idx++];
+          sc.async = true;
+          sc.onload = () => resolve(typeof window.jsQR === 'function');
+          sc.onerror = tryNext;
+          document.head.appendChild(sc);
+        };
+        tryNext();
+      });
     }
 
     async function startQrScanner() {
@@ -1126,10 +1278,18 @@
         return;
       }
       try {
-        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        qrStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        });
         video.srcObject = qrStream;
+        video.setAttribute('playsinline', 'true');
         await video.play();
         wrap.classList.remove('hidden');
+
         if ('BarcodeDetector' in window) {
           const detector = new BarcodeDetector({ formats: ['qr_code'] });
           const scanTick = async () => {
@@ -1138,14 +1298,48 @@
               const codes = await detector.detect(video);
               if (codes && codes.length > 0) {
                 const parsed = parsePairingString(codes[0].rawValue);
-                if (parsed) { await savePairingAndUnlock(parsed); return; }
+                if (parsed && parsed.ok) { await savePairingAndUnlock(parsed); return; }
+                if (parsed && parsed.reason) { stopQrScanner(); showToast(parsed.reason); return; }
               }
             } catch (_e) {}
             qrLoopId = requestAnimationFrame(scanTick);
           };
           qrLoopId = requestAnimationFrame(scanTick);
         } else {
-          showToast('Aponte a Câmera nativa do iOS para o QR Code do PC');
+          // iOS Safari / PWA não possui BarcodeDetector: usa decodificador local jsQR em Canvas!
+          showToast('Preparando leitor QR iOS...');
+          const okJsQr = await loadJsQrFallback();
+          if (!okJsQr) {
+            showToast('Leitor offline indisponível · Use "Colar Código" ou Câmera nativa');
+            document.getElementById('manualPairBox').classList.remove('hidden');
+            return;
+          }
+          showToast('Aponte para o QR Code na tela do PC');
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          let lastScanTs = 0;
+          const scanCanvasTick = async (ts) => {
+            if (!qrStream) return;
+            if (ts - lastScanTs >= 180 && video.readyState >= 2 && video.videoWidth > 0) {
+              lastScanTs = ts;
+              try {
+                const scale = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
+                const w = Math.floor(video.videoWidth * scale);
+                const h = Math.floor(video.videoHeight * scale);
+                if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+                ctx.drawImage(video, 0, 0, w, h);
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const found = window.jsQR(imgData.data, w, h, { inversionAttempts: 'dontInvert' });
+                if (found && found.data) {
+                  const parsed = parsePairingString(found.data);
+                  if (parsed && parsed.ok) { await savePairingAndUnlock(parsed); return; }
+                  if (parsed && parsed.reason) { stopQrScanner(); showToast(parsed.reason); return; }
+                }
+              } catch (_e) {}
+            }
+            qrLoopId = requestAnimationFrame(scanCanvasTick);
+          };
+          qrLoopId = requestAnimationFrame(scanCanvasTick);
         }
       } catch (_err) {
         document.getElementById('manualPairBox').classList.remove('hidden');
@@ -1160,56 +1354,7 @@
       document.getElementById('qrVideoWrap')?.classList.add('hidden');
     }
 
-    async function registerBiometrics() {
-      if (!window.PublicKeyCredential || !STATE.creds) {
-        showToast('FaceID requer HTTPS na Tela de Início');
-        return;
-      }
-      try {
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
-        const userId = crypto.getRandomValues(new Uint8Array(16));
-        const cred = await navigator.credentials.create({
-          publicKey: {
-            challenge,
-            rp: { name: 'Painel Jurídico' },
-            user: { id: userId, name: 'painel-local', displayName: 'Painel Jurídico' },
-            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-            timeout: 60000
-          }
-        });
-        if (cred && cred.rawId) {
-          STATE.creds.passkeyId = bytesToB64(new Uint8Array(cred.rawId));
-          await idbSet('creds', STATE.creds);
-          updateVaultUI();
-          showToast('FaceID ativado!');
-        }
-      } catch (_e) { showToast('Não foi possível registrar FaceID agora'); }
-    }
-
-    async function unlockWithBiometrics() {
-      if (!STATE.creds) return;
-      if (STATE.creds.passkeyId && window.PublicKeyCredential) {
-        try {
-          const challenge = crypto.getRandomValues(new Uint8Array(32));
-          await navigator.credentials.get({
-            publicKey: {
-              challenge,
-              allowCredentials: [{ type: 'public-key', id: b64ToBytes(STATE.creds.passkeyId) }],
-              userVerification: 'required',
-              timeout: 60000
-            }
-          });
-        } catch (_e) { showToast('FaceID cancelado'); return; }
-      }
-      STATE.unlocked = true;
-      document.getElementById('vaultOverlay').classList.add('hidden');
-      renderMain();
-      syncWithDrive(false);
-    }
-
-    function openVaultScreen(lockNow) {
-      if (lockNow) STATE.unlocked = false;
+    function openVaultScreen() {
       updateVaultUI();
       document.getElementById('vaultOverlay').classList.remove('hidden');
     }
@@ -1225,24 +1370,21 @@
       const hasCreds = Boolean(STATE.creds && STATE.creds.u && STATE.creds.k);
       const badge = document.getElementById('vaultBadge');
       const sub = document.getElementById('vaultSubStatus');
-      const btnUnlock = document.getElementById('btnUnlockFaceId');
-      const btnSetupFace = document.getElementById('btnSetupFaceId');
       const closeBtn = document.getElementById('vaultCloseBtn');
+      const unpairBtn = document.getElementById('btnUnpairDevice');
 
       if (hasCreds) {
-        badge.textContent = 'Ativo · AES-256';
+        badge.textContent = 'Ativo · AES-256-GCM';
         badge.className = 'pj-badge pj-badge-emerald';
-        sub.textContent = 'Dispositivo vinculado ao Google Drive';
-        btnUnlock.classList.remove('hidden');
-        btnSetupFace.classList.toggle('hidden', Boolean(STATE.creds.passkeyId));
-        closeBtn.classList.toggle('hidden', !STATE.unlocked);
+        sub.textContent = 'Dispositivo vinculado · Dados cifrados na origem';
+        closeBtn.classList.remove('hidden');
+        unpairBtn?.classList.remove('hidden');
       } else {
         badge.textContent = 'Não pareado';
         badge.className = 'pj-badge pj-badge-neutral';
-        sub.textContent = 'Aponte para o QR Code no Painel do PC';
-        btnUnlock.classList.add('hidden');
-        btnSetupFace.classList.add('hidden');
+        sub.textContent = 'Escaneie o QR Code (5 min · uso único) gerado no PC';
         closeBtn.classList.add('hidden');
+        unpairBtn?.classList.add('hidden');
       }
     }
 
@@ -2783,9 +2925,11 @@
       if (location.hash && location.hash.includes('pjpair=')) {
         const parsed = parsePairingString(location.hash);
         history.replaceState(null, '', location.pathname + location.search);
-        if (parsed) {
+        if (parsed && parsed.ok) {
           await savePairingAndUnlock(parsed);
           return;
+        } else if (parsed && parsed.reason) {
+          showToast(parsed.reason);
         }
       }
 
@@ -2793,7 +2937,7 @@
       updateCountersUI();
       renderMain();
 
-      if (STATE.creds && !STATE.creds.passkeyId) {
+      if (STATE.creds && STATE.creds.u && STATE.creds.k) {
         STATE.unlocked = true;
         document.getElementById('vaultOverlay').classList.add('hidden');
         syncWithDrive(false);

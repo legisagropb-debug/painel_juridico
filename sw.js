@@ -1,5 +1,5 @@
-/* Painel Jurídico Mobile — Service Worker Network-First c/ Fallback Offline (v14.9.49) */
-const CACHE_NAME = 'painel-juridico-pwa-v14.9.49';
+/* Painel Jurídico Mobile — Service Worker Network-First c/ Fallback Offline (v14.9.51) */
+const CACHE_NAME = 'painel-juridico-pwa-v14.9.51';
 const APP_SHELL = [
   './',
   './index.html',
